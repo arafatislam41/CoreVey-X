@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Include="System.IO" />
+    <ProjectReference Include="..\..\src\CoreVeyX.Core\CoreVeyX.Core.csproj" />
+    <ProjectReference Include="..\..\src\CoreVeyX.Infrastructure\CoreVeyX.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\CoreVeyX.App\CoreVeyX.App.csproj" />
+    <ProjectReference Include="..\..\src\CoreVeyX.Updater\CoreVeyX.Updater.csproj" />
+    <ProjectReference Include="..\..\src\CoreVeyX.Worker\CoreVeyX.Worker.csproj" />
+    <Compile Include="..\..\installer\CoreVeyX.Setup\InstallerEngine.cs" Link="Setup\InstallerEngine.cs" />
+    <Compile Include="..\..\installer\CoreVeyX.Setup\SetupCompletionController.cs" Link="Setup\SetupCompletionController.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Fixtures\DriverPrompts.json" LogicalName="DriverPrompts.json" />
+  </ItemGroup>
+</Project>

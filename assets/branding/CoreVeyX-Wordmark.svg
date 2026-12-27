@@ -1,0 +1,8 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 110" width="540" height="110">
+  <text x="16" y="76" font-family="Segoe UI Variable, Segoe UI, sans-serif" font-size="68" font-weight="600" letter-spacing="-1.2" fill="#0F172A">CoreVey</text>
+  <g transform="translate(300,20) scale(0.32)">
+    <polygon points="32,20 82,20 204,200 154,200" fill="#2563EB"/>
+    <polygon points="154,20 204,20 82,200 32,200" fill="#00D4FF"/>
+    <polygon points="118,84 144,110 118,136 92,110" fill="#FFFFFF"/>
+  </g>
+</svg>

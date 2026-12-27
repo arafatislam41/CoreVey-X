@@ -1,0 +1,13 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- Concept C (SELECTED): Precision Geometric X with Hardware Core Die Aperture & Corner Calibration Brackets -->
+  <rect x="12" y="12" width="232" height="232" rx="48" fill="#0B1120" stroke="#29384F" stroke-width="6"/>
+  <!-- Subtle Corner Die Brackets -->
+  <path d="M48 76 V52 H72 M184 52 H208 V76 M208 180 V204 H184 M72 204 H48 V180" fill="none" stroke="#334155" stroke-width="6" stroke-linecap="square"/>
+  <!-- Primary Structural Diagonal (Royal Blue) -->
+  <polygon points="56,56 96,56 200,200 160,200" fill="#2563EB"/>
+  <!-- Precision Signal Diagonal (Electric Cyan) -->
+  <polygon points="160,56 200,56 96,200 56,200" fill="#00D4FF"/>
+  <!-- Central Precision Core Aperture (Negative Space Diamond + Arctic White Node) -->
+  <polygon points="128,98 158,128 128,158 98,128" fill="#0B1120"/>
+  <polygon points="128,112 144,128 128,144 112,128" fill="#F8FAFC"/>
+</svg>

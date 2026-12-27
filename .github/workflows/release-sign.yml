@@ -1,0 +1,56 @@
+name: Signed Release Build & Manifest Preparation (Protected)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Semantic release version (e.g. 1.5.0-beta)"
+        required: true
+        default: "1.5.0-beta"
+      channel:
+        description: "Release channel (Stable or Beta)"
+        required: true
+        default: "Beta"
+        type: choice
+        options:
+          - Stable
+          - Beta
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  build-and-sign:
+    runs-on: ${{ vars.CVX_SIGNING_RUNNER || 'windows-latest' }}
+    # Require a protected GitHub Environment ("release-signing") with manual reviewer approval
+    environment: release-signing
+
+    steps:
+      - name: Checkout repository (SHA-pinned)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup .NET 10 SDK (SHA-pinned)
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Run isolated safety suites
+        shell: pwsh
+        run: ./scripts/Test-Phase3Safety.ps1
+
+      - name: Prepare and verify signed release candidate
+        shell: pwsh
+        env:
+          REL_VER: ${{ inputs.version }}
+          REL_CHANNEL: ${{ inputs.channel }}
+          CVX_MANIFEST_PUBLIC_KEY: ${{ vars.CVX_MANIFEST_PUBLIC_KEY }}
+          CVX_MANIFEST_SIGNER: ${{ vars.CVX_MANIFEST_SIGNER }}
+          CVX_INDEX_SOURCE: ${{ vars.CVX_INDEX_SOURCE }}
+          AZURE_CODESIGNING_DLIB: ${{ secrets.AZURE_CODESIGNING_DLIB }}
+          AZURE_CODESIGNING_METADATA: ${{ secrets.AZURE_CODESIGNING_METADATA }}
+          CODESIGN_CERT_THUMBPRINT: ${{ secrets.CODESIGN_CERT_THUMBPRINT }}
+        run: |
+          if (($env:REL_CHANNEL -eq 'Beta') -ne $env:REL_VER.Contains('-')) { throw 'Release channel and version disagree.' }
+          ./scripts/package-v150-coreveyx.ps1 -Version $env:REL_VER -StageRoot 'out' `
+            -ManifestSigner $env:CVX_MANIFEST_SIGNER -SdiIndexSourceDir $env:CVX_INDEX_SOURCE

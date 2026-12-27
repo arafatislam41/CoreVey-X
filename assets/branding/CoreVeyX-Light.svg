@@ -1,0 +1,17 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 180" width="720" height="180">
+  <rect width="720" height="180" rx="16" fill="#F4F7FB"/>
+  <g transform="translate(24,18) scale(0.5625)">
+    <rect x="8" y="8" width="240" height="240" rx="50" fill="#FFFFFF" stroke="#DCE3EC" stroke-width="6"/>
+    <polygon points="56,54 98,54 200,202 158,202" fill="#1D4ED8"/>
+    <polygon points="158,54 200,54 98,202 56,202" fill="#0284C7"/>
+    <polygon points="128,96 160,128 128,160 96,128" fill="#FFFFFF"/>
+    <polygon points="128,111 145,128 128,145 111,128" fill="#0F172A"/>
+  </g>
+  <text x="192" y="102" font-family="Segoe UI Variable, Segoe UI, sans-serif" font-size="68" font-weight="600" letter-spacing="-1.2" fill="#0F172A">CoreVey</text>
+  <g transform="translate(474,46) scale(0.32)">
+    <polygon points="32,20 82,20 204,200 154,200" fill="#1D4ED8"/>
+    <polygon points="154,20 204,20 82,200 32,200" fill="#0284C7"/>
+    <polygon points="118,84 144,110 118,136 92,110" fill="#F4F7FB"/>
+  </g>
+  <text x="194" y="138" font-family="Segoe UI Variable, Segoe UI, sans-serif" font-size="19" font-weight="500" letter-spacing="1.4" fill="#475569">HARDWARE INTELLIGENCE &amp; DIAGNOSTICS</text>
+</svg>

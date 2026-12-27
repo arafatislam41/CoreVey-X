@@ -1,0 +1,232 @@
+CoreVey X 1.5 — Third-Party Software Notices, Licenses & Redistribution Policy
+================================================================================
+
+OWNERSHIP & LICENSE SEPARATION
+------------------------------
+The original source code authored for CoreVey X (`src/`, `installer/`,
+`tests/`) is copyright (c) 2026 Md. Arafat Islam and licensed under the MIT
+License (see `LICENSE`).
+
+NOT ALL BUNDLED OR INTEROPERATING COMPONENTS ARE MIT LICENSED. Every third-party
+library, bundled CLI tool, and optional external driver below remains the
+property of its respective authors and is governed exclusively by its own
+license terms.
+
+See ThirdParty/inventory.json for resolved versions and the bundled package
+metadata, license files and reviewed supplementary notices in ThirdParty/.
+SharpCompress 0.50.12 handles archives. Optional network transfers use
+MonoTorrent 3.0.2, Mono.Nat 3.0.0 and ReusableTasks 4.0.0. See their package
+notices and https://www.nuget.org/packages/SharpCompress/0.50.12.
+The payload includes 7zr.exe and binary SDI indexes, their manifest and a
+torrent descriptor. See THIRD_PARTY_NOTICES.md and the tool-specific notices.
+Confirm exact redistribution permissions and corresponding source before release.
+
+-------------------------------------------------------------------------------
+1. MANAGED & RUNTIME DEPENDENCIES (NuGet / .NET)
+-------------------------------------------------------------------------------
+
+1. .NET 10 Runtime, WPF Desktop Framework & System Libraries (Microsoft Corporation)
+   Packages: Microsoft.NETCore.App, Microsoft.WindowsDesktop.App,
+             Microsoft.Extensions.DependencyInjection (10.0.16),
+             Microsoft.Extensions.DependencyInjection.Abstractions (10.0.16),
+             System.Management (10.0.16), System.CodeDom (10.0.16),
+             System.IO.Ports (10.0.3), System.IO.FileSystem.AccessControl (5.0.0)
+   License: MIT License
+   Source: https://github.com/dotnet/runtime | https://github.com/dotnet/wpf
+
+2. LibreHardwareMonitorLib (v0.9.6)
+   License: Mozilla Public License 2.0 (MPL-2.0) — NOT MIT
+   Source: https://github.com/LibreHardwareMonitor/LibreHardwareMonitor
+   Redistribution Notes:
+   - MPL-2.0 is a file-level copyleft license. CoreVey X consumes
+     LibreHardwareMonitorLib unmodified via NuGet without modifying MPL-2.0 files.
+   - Uses the modern Microsoft-signed PawnIO architecture instead of legacy
+     vulnerable WinRing0 (CVE-2020-14979).
+
+3. CommunityToolkit.Mvvm (v8.4.2) — .NET Foundation / Microsoft
+   License: MIT License
+   Source: https://github.com/CommunityToolkit/dotnet
+
+4. Microsoft.Data.Sqlite (v10.0.16) & SQLitePCLRaw (v2.1.14) / SQLite
+   Packages: Microsoft.Data.Sqlite, Microsoft.Data.Sqlite.Core (MIT),
+             SQLitePCLRaw.bundle_e_sqlite3, SQLitePCLRaw.core,
+             SQLitePCLRaw.lib.e_sqlite3, SQLitePCLRaw.provider.e_sqlite3 (Apache-2.0),
+             SQLite native library (Public Domain)
+   Source: https://github.com/dotnet/efcore | https://github.com/ericsink/SQLitePCL.raw | https://www.sqlite.org
+
+5. HidSharp (v2.6.4, transitive dependency of LibreHardwareMonitorLib)
+   License: Apache License 2.0
+   Source: https://www.zer7.com/software/hidsharp
+
+6. DiskInfoToolkit (v1.1.2, transitive dependency of LibreHardwareMonitorLib)
+   License: Mozilla Public License 2.0 (MPL-2.0)
+   Source: https://github.com/LibreHardwareMonitor/LibreHardwareMonitor
+
+7. BlackSharp.Core (v1.0.7, transitive dependency of LibreHardwareMonitorLib)
+   License: Mozilla Public License 2.0 (MPL-2.0)
+   Source: https://github.com/BlackyPaw/BlackSharp
+
+8. RAMSPDToolkit-NDD (v1.4.2, transitive dependency of LibreHardwareMonitorLib)
+   License: Mozilla Public License 2.0 (MPL-2.0)
+   Source: https://github.com/BlackyPaw/RAMSPDToolkit
+
+9. Mono.Posix.NETStandard (v1.0.0, transitive dependency of LibreHardwareMonitorLib)
+   License: MIT License
+   Source: https://github.com/mono/mono
+
+10. Vortice.Windows (v3.8.3) & SharpGen.Runtime (v2.4.2-beta) — Amer Koleci / SharpGenTools
+    Packages: Vortice.Direct3D11 (3.8.3), Vortice.DXGI (3.8.3),
+              Vortice.D3DCompiler (3.8.3), Vortice.DirectX (3.8.3),
+              Vortice.Mathematics (2.1.0),
+              SharpGen.Runtime (2.4.2-beta), SharpGen.Runtime.COM (2.4.2-beta)
+    License: MIT License
+    Source: https://github.com/amerkoleci/Vortice.Windows | https://github.com/SharpGenTools/SharpGenTools
+
+11. xUnit (v2.9.3, Development & CI Test Suite Only — NOT distributed in release binaries)
+    License: Apache License 2.0
+    Source: https://github.com/xunit/xunit
+
+-------------------------------------------------------------------------------
+2. BUNDLED STANDALONE COMPANION CLI TOOL (GPLv2 — NOT MIT; Unmodified Process)
+-------------------------------------------------------------------------------
+
+11. Smartmontools (`smartctl.exe` v7.5, SVN r5714 — `tools\smartmontools\`)
+    License: GNU General Public License, Version 2.0 (GPLv2) — NOT MIT
+    Official Source Archive:
+      https://github.com/smartmontools/smartmontools/releases/download/RELEASE_7_5/smartmontools-7.5.tar.gz
+    Official Release Page:
+      https://github.com/smartmontools/smartmontools/releases/tag/RELEASE_7_5
+    Integration & GPLv2 Redistribution Compliance:
+    - Bundled strictly as an unmodified official standalone CLI executable in
+      `tools\smartmontools\` alongside verbatim `COPYING.txt` (GPLv2 text),
+      `AUTHORS.txt`, `README.txt`, `NEWS.txt`, `drivedb.h`, and `SOURCE_OFFER.txt`.
+    - Invoked exclusively out-of-process via standard CLI execution (JSON stdout);
+      never statically or dynamically linked into CoreVey X binaries.
+    - Corresponding source code is available directly from the official release
+      tarball above or upon written request to Md. Arafat Islam
+      (iamarafatislam41@gmail.com) for at least three years following binary
+      distribution in accordance with GPLv2 Section 3.
+    - Anyone redistributing binaries that include `tools\smartmontools\smartctl.exe`
+      must preserve `COPYING.txt`, `AUTHORS.txt`, `SOURCE_OFFER.txt`, and satisfy
+      GPLv2 source-distribution obligations.
+
+-------------------------------------------------------------------------------
+3. OPTIONAL EXTERNAL TOOLS & KERNEL DRIVERS (NOT BUNDLED IN REPO OR INSTALLERS)
+-------------------------------------------------------------------------------
+
+12. PawnIO Signed Kernel Driver (v2.2.0, by namazso)
+    License: Precompiled Microsoft-signed binary is Freeware (NOT MIT);
+             Driver source code is GPLv2.
+    Source & Official Releases:
+      https://github.com/namazso/PawnIO.Setup/releases
+      https://github.com/namazso/PawnIO
+    Redistribution Restriction & Integration Policy:
+    - PawnIO binaries are NOT bundled in this Git repository, Portable ZIP, or
+      Windows Installer.
+    - Installed ONLY after explicit informed user approval via CoreVey X's
+      integrated setup flow (downloading the official release directly from GitHub,
+      verifying SHA-256 and Windows Authenticode signature, and executing via
+      standard Windows UAC in an Administrator-locked staging directory).
+    - Keeps Secure Boot, HVCI Memory Integrity, Driver Signature Enforcement,
+      UAC, and Windows Defender fully enabled.
+
+13. Microsoft DiskSpd (`diskspd.exe`, Optional External)
+    License: Source code is MIT License; official Microsoft-signed precompiled
+             binary release (`DiskSpd.ZIP`) is governed by the Microsoft
+             Software License Terms (EULA Section 2 prohibits redistribution).
+    Source: https://github.com/microsoft/diskspd
+    Redistribution Restriction & Integration Policy:
+    - NOT bundled in this Git repository, Portable ZIP, or Windows Installer.
+    - Optional external CLI invoked only if the user obtains it independently
+      and configures its path in Settings. When absent, CoreVey X uses
+      its built-in unbuffered async overlapped I/O engine (`FILE_FLAG_NO_BUFFERING`).
+
+-------------------------------------------------------------------------------
+4. UPSTREAM OPEN-SOURCE METHODOLOGY & CLEAN-ROOM C# ATTRIBUTIONS (MIT)
+-------------------------------------------------------------------------------
+
+14. CrystalDiskInfo (`v9.9.5`, upstream commit `cabe686`)
+    Copyright: (c) 2008-2026 hiyohiyo / Noriyuki Miyazaki;
+               NVMeInterpreter & SlotSpeedGetter modules (c) Minkyu Kim
+    License: MIT License
+    Source: https://github.com/hiyohiyo/CrystalDiskInfo
+    Integration:
+    - Clean-room C# adaptation in `NvmeSmartLogParser.cs`,
+      `CrystalDiskInfoSmartEvaluator.cs`, and `CrystalDiskStorageProbeService.cs`
+      for native Windows `IOCTL_STORAGE_QUERY_PROPERTY` NVMe SMART/Identify
+      probing, PCIe slot speed lookup (`SetupAPI DEVPKEY_PciDevice_*`), vendor-
+      calibrated SSD wear/write decoding, ATA POH normalization, and upstream-
+      equivalent `CheckDiskStatus` (`Good`/`Caution`/`Bad`/`Unknown`) evaluation.
+    - No CrystalDiskInfo executables or verbatim C++ source files are bundled.
+
+15. CrystalDiskMark (`v9.0.3`, upstream commit `0ceaa7a`)
+    Copyright: (c) 2008-2026 hiyohiyo / Noriyuki Miyazaki
+    License: MIT License
+    Source: https://github.com/hiyohiyo/CrystalDiskMark
+    Integration:
+    - Clean-room C# adaptation in `CrystalDiskMarkMethodology.cs` and
+      `DiskSpdBenchmarkService.cs` for official benchmark profiles (`Default`,
+      `NVMe SSD`, `Real World`), DiskSpd CLI argument generation (`-S`, `-ag`,
+      `-si`, `-Z`), NTFS compression disablement (`FSCTL_SET_COMPRESSION`),
+      decimal MB/s (`10^6 B/s`) reporting, and multi-pass Max-Throughput /
+      Min-Latency aggregation (plus CoreVey X's strict unhealthy-drive
+      blocking and zero-write Read-Only consent protections).
+    - No CrystalDiskMark executables or verbatim C++ source files are bundled.
+
+-------------------------------------------------------------------------------
+5. COREVEY X v1.2.0 PERFORMANCE & STABILITY SUITE ATTRIBUTIONS
+-------------------------------------------------------------------------------
+
+16. Vortice.Direct3D11, Vortice.DXGI & Vortice.D3DCompiler (v3.8.3, Amer Koleci)
+    License: MIT License
+    Source: https://github.com/amerkoleci/Vortice.Windows
+    Integration:
+    - Managed Direct3D 11, DXGI, and D3DCompiler bindings linked exclusively inside
+      the isolated `CoreVeyX.Worker.exe` executable. Zero proprietary GPU SDKs.
+
+17. open-mpi/hwloc (commit `560beb35f5a5bda36d6e2de383ce8d750fc3f071`)
+    Copyright: (c) 2004-2016 Inria, Indiana University, CNRS, Cisco Systems, Intel et al.
+    License: BSD-3-Clause
+    Source: https://github.com/open-mpi/hwloc
+    Integration:
+    - Windows `GetLogicalProcessorInformationEx(RelationAll)` record-walking logic
+      (`hwloc/topology-windows.c`) adapted in `WindowsHardwareTopologyService.cs`.
+
+18. microsoft/X-Mem (commit `5c2d5c6bf2c899c838bf6af07fadaeb5c0a261e9`)
+    Copyright: (c) 2014 Microsoft (Mark Gottscho)
+    License: MIT License
+    Source: https://github.com/microsoft/X-Mem
+    Integration:
+    - Pointer-chasing random-access latency and NUMA thread affinity adapted in
+      `MemoryBenchmarkEngine.cs`.
+
+19. ssvb/tinymembench (commit `a2cf6d7e382e3aea1eb39173174d9fa28cad15f3`)
+    Copyright: (c) 2011-2016 Siarhei Siamashka
+    License: MIT License
+    Source: https://github.com/ssvb/tinymembench
+    Integration:
+    - Cache-to-RAM working-set sweep methodology adapted in `MemoryBenchmarkEngine.cs`.
+
+20. wilicc/gpu-burn (commit `0d19c94dcb2e9b6858b7586a4c327674cd67113b`)
+    Copyright: (c) 2016-2020 Ville Timonen
+    License: BSD 2-Clause License
+    Source: https://github.com/wilicc/gpu-burn
+    Integration:
+    - Tiled FP32 SGEMM + atomic epsilon comparison (`compare.cu`) ported from CUDA
+      to vendor-neutral DirectCompute 5.0 HLSL in `GpuStressEngine.cs`.
+
+21. GpuZelenograd/memtest_vulkan (commit `fd9ff59cde85cf11e25263e3f32d7adae0ba5e3b`)
+    Copyright: (c) 2022 galkinvv by GpuZelenograd
+    License: zlib License
+    Source: https://github.com/GpuZelenograd/memtest_vulkan
+    Integration:
+    - Reversed-write/rotated-read GPU memory testing & atomic bit/offset diagnostics
+      ported from WGSL to DirectCompute 5.0 HLSL in `VramTesterEngine.cs` (plainly
+      marked as an altered HLSL port, not the original Rust/Vulkan binary).
+
+22. Audited & Excluded Projects (Not Imported into MIT Modules):
+    - gwoltman/prime95 (Proprietary GIMPS EULA)
+    - stress-ng, memtester, memtest86plus (GNU GPLv2)
+    - clpeak (GNU GPLv3)
+    - eembc/coremark (CoreMark® Acceptable Use Agreement prohibits trademark use on
+      modified/derivative software; zero CoreMark® branding or scores are used).

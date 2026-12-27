@@ -1,0 +1,10 @@
+<Project>
+  <Target Name="CaptureBundleManifest" AfterTargets="PrepareForBundle"
+          Condition="'$(DistributionManifestDirectory)' != '' and '$(PublishSingleFile)' == 'true'">
+    <ItemGroup>
+      <BundleManifest Include="@(FilesToBundle)" Condition="'%(FilesToBundle.Filename)%(FilesToBundle.Extension)' == '$(AssemblyName).deps.json'" />
+    </ItemGroup>
+    <Error Condition="'@(BundleManifest)' == ''" Text="Missing dependency manifest for $(AssemblyName)." />
+    <Copy SourceFiles="@(BundleManifest)" DestinationFolder="$(DistributionManifestDirectory)" />
+  </Target>
+</Project>

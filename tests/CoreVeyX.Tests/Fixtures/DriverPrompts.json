@@ -1,0 +1,194 @@
+{
+  "Drivers.Ui.PeerDisclosure": [
+    "Only compact SDI index files (Index/SDI/DP_*.bin) are selected — the full offline driverpack collection is never downloaded automatically. Peer-to-peer transfers may expose your public IP address to peers and upload downloaded pieces while active. All P2P activity stops immediately on completion or cancellation (no background seeding). Your local hardware inventory is never uploaded.",
+    "শুধু ছোট SDI ইনডেক্স ফাইল নেওয়া হবে। সব ড্রাইভার প্যাক স্বয়ংক্রিয়ভাবে ডাউনলোড হবে না। পি২পি চললে অন্যরা আপনার পাবলিক আইপি দেখতে পাবে এবং কিছু ডেটা আপলোড হতে পারে। শেষ হলে বা বাতিল করলে শেয়ারিং বন্ধ হবে। হার্ডওয়্যার তালিকা আপলোড করা হয় না।"
+  ],
+  "Drivers.Ui.ReviewWarning": [
+    "These candidates are OEM-specific, high-risk chipset/security components, Compatible-ID-only matches, or older-dated packages. Review details before manually selecting.",
+    "এই প্যাকেজগুলো OEM-নির্দিষ্ট, উচ্চ ঝুঁকির, পুরোনো তারিখের অথবা শুধু সামঞ্জস্যপূর্ণ আইডির সঙ্গে মেলে। নির্বাচনের আগে বিস্তারিত যাচাই করুন।"
+  ],
+  "Drivers.Plan.Install": [
+    "Review summary for Download & Install ({0} driver(s)):",
+    "ডাউনলোড ও ইনস্টলের আগে পর্যালোচনা ({0}টি ড্রাইভার)"
+  ],
+  "Drivers.Plan.Download": [
+    "Review summary for Download Only ({0} driver(s)):",
+    "শুধু ডাউনলোডের আগে পর্যালোচনা ({0}টি ড্রাইভার)"
+  ],
+  "Drivers.Plan.Selected": [
+    "• Selected drivers: {0}",
+    "• নির্বাচিত ড্রাইভার {0}টি"
+  ],
+  "Drivers.Plan.Packs": [
+    "• Unique DriverPacks: {0} ({1} already cached)",
+    "• আলাদা ড্রাইভারপ্যাক {0}টি (ক্যাশে আছে {1}টি)"
+  ],
+  "Drivers.Plan.Size": [
+    "• Total unique download: {0}",
+    "• মোট ডাউনলোড {0}"
+  ],
+  "Drivers.Plan.Required": [
+    "• Required temporary disk space: {0}",
+    "• অস্থায়ীভাবে প্রয়োজন {0}"
+  ],
+  "Drivers.Plan.Free": [
+    "• Available disk space: {0}",
+    "• খালি জায়গা {0}"
+  ],
+  "Drivers.Plan.Low": [
+    "\n\nInsufficient free disk space to safely download and stage the selected packages.",
+    "\n\nনির্বাচিত প্যাকেজ নিরাপদে ডাউনলোড ও প্রস্তুত করার মতো জায়গা নেই।"
+  ],
+  "Drivers.Plan.LowTitle": [
+    "Insufficient Disk Space",
+    "ডিস্কে পর্যাপ্ত জায়গা নেই"
+  ],
+  "Drivers.Plan.Devices": [
+    "Selected devices:",
+    "নির্বাচিত ডিভাইসগুলো"
+  ],
+  "Drivers.Plan.More": [
+    "  ... and {0} more",
+    "  … এবং আরও {0}টি"
+  ],
+  "Drivers.Plan.Review": [
+    "\n• MANUAL REVIEW WARNING: Selection includes review-required candidate(s) (OEM-specific, older-dated, or Compatible-ID-only).",
+    "\n• সতর্কতা! নির্মাতানির্দিষ্ট, পুরোনো বা শুধু সামঞ্জস্যপূর্ণ আইডি মেলা ড্রাইভার আলাদাভাবে যাচাই করতে হবে।"
+  ],
+  "Drivers.Plan.Risk": [
+    "• HIGH-RISK WARNING: Selection includes a critical chipset/storage/security component.",
+    "• উচ্চ ঝুঁকি! গুরুত্বপূর্ণ চিপসেট, স্টোরেজ বা নিরাপত্তা উপাদান নির্বাচিত হয়েছে।"
+  ],
+  "Drivers.Plan.Display": [
+    "• Display driver updates may briefly blank or flicker your screen during installation.",
+    "• ডিসপ্লে ড্রাইভার ইনস্টলের সময় স্ক্রিন কিছুক্ষণের জন্য কালো হতে পারে বা কাঁপতে পারে।"
+  ],
+  "Drivers.Plan.Network": [
+    "• Network driver updates may temporarily disconnect active network connections.",
+    "• নেটওয়ার্ক ড্রাইভার আপডেটের সময় সংযোগ সাময়িকভাবে বিচ্ছিন্ন হতে পারে।"
+  ],
+  "Drivers.Consent.Prepare": [
+    "Packages will be downloaded and signature-verified first. You will review the verified packages in the Ready to Install panel before any driver is installed.",
+    "প্যাকেজ ডাউনলোডের পর স্বাক্ষর যাচাই করা হবে। ইনস্টলের আগে প্রস্তুত প্যাকেজগুলো আবার পর্যালোচনা করতে পারবেন।"
+  ],
+  "Drivers.Consent.Download": [
+    "Packages will be downloaded and verified only. No drivers will be installed.",
+    "শুধু ডাউনলোড ও যাচাই করা হবে। কোনো ড্রাইভার ইনস্টল হবে না।"
+  ],
+  "Drivers.Consent.Source": [
+    "Package {0} · Source {1} · Transfer {2} · Expected SHA-256 {3}",
+    "প্যাকেজ {0} · উৎস {1} · স্থানান্তর {2} · প্রত্যাশিত SHA-256 {3}"
+  ],
+  "Drivers.Consent.Peers": [
+    "Peer-to-peer SDI transfers may expose your public IP and temporarily upload pieces while active; seeding stops immediately on completion.",
+    "পিয়ার-টু-পিয়ার SDI ট্রান্সফারে আপনার পাবলিক আইপি প্রকাশ পেতে পারে এবং অংশবিশেষ আপলোড হতে পারে। ডাউনলোড শেষ হলেই শেয়ারিং বন্ধ হবে।"
+  ],
+  "Drivers.Consent.InstallTitle": [
+    "Confirm Download & Install Review",
+    "ডাউনলোড ও ইনস্টলের পর্যালোচনা নিশ্চিত করুন"
+  ],
+  "Drivers.Consent.Risk": [
+    " [High risk]",
+    " [উচ্চ ঝুঁকি]"
+  ],
+  "Drivers.Consent.Install": [
+    "Apply verified packages to these devices only?\n\n{0}\n\nRun CoreVey X as administrator. One new Windows restore point for this batch and verified backups of existing third-party drivers are required. Inbox drivers cannot be exported. Windows chooses the best compatible driver. No automatic restart.",
+    "শুধু নিচের ডিভাইসগুলোতে যাচাইকৃত প্যাকেজ প্রয়োগ করবেন?\n\n{0}\n\nপ্রশাসক হিসেবে CoreVey X চালান। এই ব্যাচের জন্য একটি নতুন Windows রিস্টোর পয়েন্ট ও বিদ্যমান তৃতীয় পক্ষের ড্রাইভারের যাচাইকৃত ব্যাকআপ প্রয়োজন। Windows-এর নিজস্ব ড্রাইভার রপ্তানি করা যায় না। Windows সবচেয়ে উপযুক্ত ড্রাইভার বেছে নেবে। স্বয়ংক্রিয়ভাবে রিস্টার্ট হবে না।"
+  ],
+  "Drivers.Consent.VerifiedTitle": [
+    "Confirm Verified Driver Installation",
+    "যাচাইকৃত ড্রাইভার ইনস্টল নিশ্চিত করুন"
+  ],
+  "Drivers.Consent.Restore": [
+    "Restore '{0}' ({1}) on {2} only?\n\nRun CoreVey X as administrator. Windows driver ranking still applies.",
+    "শুধু {2} ডিভাইসে ‘{0}’ ({1}) পুনরুদ্ধার করবেন?\n\nপ্রশাসক হিসেবে CoreVey X চালান। Windows-এর ড্রাইভার নির্বাচনের নিয়ম প্রযোজ্য।"
+  ],
+  "Drivers.Consent.RestoreTitle": [
+    "Confirm Driver Restore",
+    "ড্রাইভার পুনরুদ্ধার নিশ্চিত করুন"
+  ],
+  "Drivers.Consent.Temp": [
+    "Remove temporary staging files ({0})?\n\nDriver backups and verified DriverPacks will NOT be deleted.",
+    "অস্থায়ী ফাইল ({0}) মুছবেন?\n\nড্রাইভারের ব্যাকআপ ও যাচাইকৃত ড্রাইভারপ্যাক অক্ষত থাকবে।"
+  ],
+  "Drivers.Consent.Duplicate": [
+    "Remove duplicate DriverPack copies ({0})?\n\nVerified primary archives and driver backups will NOT be deleted.",
+    "একই ড্রাইভারপ্যাকের অতিরিক্ত কপি ({0}) মুছবেন?\n\nযাচাইকৃত মূল আর্কাইভ ও ড্রাইভারের ব্যাকআপ অক্ষত থাকবে।"
+  ],
+  "Drivers.Consent.Cache": [
+    "Clear all downloaded DriverPacks and temporary files ({0})?\n\nDriver backups and offline SDI indexes will NOT be deleted.",
+    "ডাউনলোড করা সব ড্রাইভারপ্যাক ও অস্থায়ী ফাইল ({0}) মুছবেন?\n\nব্যাকআপ ও অফলাইন SDI ইনডেক্স অক্ষত থাকবে।"
+  ],
+  "Drivers.Consent.Delete": [
+    "Permanently delete backup {0} for '{1}'?",
+    "‘{1}’ ডিভাইসের {0} ব্যাকআপটি স্থায়ীভাবে মুছবেন?"
+  ],
+  "Drivers.Consent.DeleteTitle": [
+    "Confirm Delete Backup",
+    "ব্যাকআপ মোছা নিশ্চিত করুন"
+  ],
+  "Drivers.Consent.DownloadTitle": [
+    "Confirm Download Selected",
+    "নির্বাচিত ড্রাইভার ডাউনলোড নিশ্চিত করুন"
+  ],
+  "Drivers.ScanFailed": [
+    "Driver scan failed: {0}",
+    "ড্রাইভার স্ক্যান ব্যর্থ হয়েছে। {0}"
+  ],
+  "Drivers.InstallCancelled": [
+    "Installation cancelled. Downloaded packages remain cached.",
+    "ইনস্টল বাতিল হয়েছে। ডাউনলোড করা প্যাকেজ ক্যাশে আছে।"
+  ],
+  "Drivers.SpaceError": [
+    "Insufficient disk space: {0} required, {1} available.",
+    "ডিস্কে জায়গা কম। প্রয়োজন {0}, খালি আছে {1}।"
+  ],
+  "Drivers.Blocked": [
+    "Blocked — Signature verification failed: {0}",
+    "আটকানো হয়েছে। স্বাক্ষর যাচাই ব্যর্থ হয়েছে। {0}"
+  ],
+  "Drivers.Ready": [
+    "{0} driver package(s) downloaded and signature-verified. Review and click Install Verified Drivers to proceed.",
+    "{0}টি প্যাকেজ ডাউনলোড ও স্বাক্ষর যাচাই সম্পন্ন। পর্যালোচনা করে যাচাইকৃত ড্রাইভার ইনস্টল বোতাম চাপুন।"
+  ],
+  "Drivers.Complete": [
+    "Download complete: {0} package(s) verified and staged. No drivers were installed.",
+    "ডাউনলোড সম্পন্ন। {0}টি প্যাকেজ যাচাই করে প্রস্তুত রাখা হয়েছে। কোনো ড্রাইভার ইনস্টল হয়নি।"
+  ],
+  "Drivers.Failed": [
+    "Transfer finished, but no packages passed signature verification.",
+    "ট্রান্সফার শেষ। কোনো প্যাকেজের স্বাক্ষর যাচাই সফল হয়নি।"
+  ],
+  "Drivers.Stopped": [
+    "Driver download cancelled. P2P session closed.",
+    "ড্রাইভার ডাউনলোড বাতিল হয়েছে। P2P সেশন বন্ধ হয়েছে।"
+  ],
+  "Drivers.Changed": [
+    "The queue changed. Review the selected devices and packages again.",
+    "সারি বদলেছে। ডিভাইস ও প্যাকেজ আবার পর্যালোচনা করুন।"
+  ],
+  "Drivers.Totals": [
+    "{0} updated, {1} staged only, {2} restart required, {3} unchanged, {4} failed. {5}",
+    "আপডেট {0}, শুধু প্রস্তুত {1}, রিস্টার্ট প্রয়োজন {2}, অপরিবর্তিত {3}, ব্যর্থ {4}। {5}"
+  ],
+  "Drivers.Error.UacCancelled": [
+    "Administrator approval (UAC) was cancelled. Click Install Verified Drivers to retry.",
+    "অ্যাডমিনিস্ট্রেটর অনুমতি (UAC) বাতিল করা হয়েছে। পুনরায় চেষ্টা করতে ‘যাচাইকৃত ড্রাইভার ইনস্টল’ চাপুন।"
+  ],
+  "Drivers.Error.SignatureBlocked": [
+    "Blocked by security: Windows did not trust the package catalog signature. Do not install untrusted drivers.",
+    "নিরাপত্তার কারণে ব্লক করা হয়েছে: Windows ড্রাইভার ক্যাটালগ স্বাক্ষরটি বিশ্বাস করেনি। যাচাইবিহীন ড্রাইভার ইনস্টল করবেন না।"
+  ],
+  "Drivers.Error.IncompleteArchive": [
+    "The downloaded DriverPack archive is incomplete or corrupted. Clear cache and retry the download.",
+    "ডাউনলোড করা DriverPack আর্কাইভটি অসম্পূর্ণ বা ক্ষতিগ্রস্ত। ক্যাশ পরিষ্কার করে আবার ডাউনলোড করুন।"
+  ],
+  "Drivers.Error.StagedNotActive": [
+    "Driver was added to the Windows Driver Store, but Windows kept the current driver active. Use Device Manager or restart if required.",
+    "ড্রাইভারটি Windows Driver Store-এ যুক্ত হয়েছে, তবে Windows বর্তমান ড্রাইভারটি সক্রিয় রেখেছে। প্রয়োজনে পিসি রিস্টার্ট করুন।"
+  ],
+  "Drivers.Error.RestartRequired": [
+    "Restart Windows, then scan again to confirm the active driver.",
+    "Windows রিস্টার্ট করে সক্রিয় ড্রাইভার নিশ্চিত করতে আবার স্ক্যান করুন।"
+  ]
+}

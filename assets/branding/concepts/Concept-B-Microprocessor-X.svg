@@ -1,0 +1,17 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <rect width="256" height="256" rx="44" fill="#0B1120"/>
+  <!-- Concept B: Minimal Microprocessor Die with Internal Signal X -->
+  <rect x="44" y="44" width="168" height="168" rx="22" fill="#141E30" stroke="#29384F" stroke-width="8"/>
+  <!-- Precision Edge Pin Notches -->
+  <g stroke="#2563EB" stroke-width="8" stroke-linecap="round">
+    <line x1="88" y1="24" x2="88" y2="40"/><line x1="128" y1="24" x2="128" y2="40"/><line x1="168" y1="24" x2="168" y2="40"/>
+    <line x1="88" y1="216" x2="88" y2="232"/><line x1="128" y1="216" x2="128" y2="232"/><line x1="168" y1="216" x2="168" y2="232"/>
+    <line x1="24" y1="88" x2="40" y2="88"/><line x1="24" y1="128" x2="40" y2="128"/><line x1="24" y1="168" x2="40" y2="168"/>
+    <line x1="216" y1="88" x2="232" y2="88"/><line x1="216" y1="128" x2="232" y2="128"/><line x1="216" y1="168" x2="232" y2="168"/>
+  </g>
+  <!-- Internal Signal Path X -->
+  <polygon points="74,66 102,66 182,190 154,190" fill="#2563EB"/>
+  <polygon points="154,66 182,66 102,190 74,190" fill="#00D4FF"/>
+  <polygon points="128,110 146,128 128,146 110,128" fill="#0B1120"/>
+  <polygon points="128,118 138,128 128,138 118,128" fill="#F8FAFC"/>
+</svg>
