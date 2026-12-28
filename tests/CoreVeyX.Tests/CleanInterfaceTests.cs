@@ -204,26 +204,42 @@ public class CleanInterfaceTests
                 foreach (var run in GlyphRuns(child)) yield return run;
     }
 
+    private delegate IntPtr WndProcDelegate(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam);
+    [DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW")]
+    private static extern IntPtr SetWindowLongPtr(IntPtr hWnd, int nIndex, IntPtr dwNewLong);
+    [DllImport("user32.dll", EntryPoint = "CallWindowProcW")]
+    private static extern IntPtr CallWindowProc(IntPtr lpPrevWndFunc, IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
+
     private static void InTestWindow(Window window, Action check)
     {
         window.ShowActivated = false;
         window.ShowInTaskbar = false;
         window.WindowStartupLocation = WindowStartupLocation.Manual;
         window.Left = window.Top = -24000;
+        IntPtr hwnd = IntPtr.Zero;
+        IntPtr prevProc = IntPtr.Zero;
+        WndProcDelegate? hook = null;
         window.SourceInitialized += (_, _) =>
         {
-            // CI virtual monitors can be 1024x768, which clamps Show()'d windows via WM_GETMINMAXINFO.
-            if (PresentationSource.FromVisual(window) is HwndSource src)
-                src.AddHook((IntPtr _, int msg, IntPtr _, IntPtr lParam, ref bool handled) =>
+            // CI virtual displays can be 1024x768; intercept WM_GETMINMAXINFO before WPF's WindowFilterMessage caches SM_CXMAXTRACK.
+            hwnd = new WindowInteropHelper(window).Handle;
+            if (hwnd != IntPtr.Zero)
+            {
+                hook = (h, msg, wp, lp) =>
                 {
                     if (msg == 0x0024)
                     {
-                        Marshal.WriteInt32(lParam, 32, 4096);
-                        Marshal.WriteInt32(lParam, 36, 4096);
-                        handled = true;
+                        Marshal.WriteInt32(lp, 32, 4096);
+                        Marshal.WriteInt32(lp, 36, 4096);
+                        var res = CallWindowProc(prevProc, h, msg, wp, lp);
+                        Marshal.WriteInt32(lp, 32, 4096);
+                        Marshal.WriteInt32(lp, 36, 4096);
+                        return res;
                     }
-                    return IntPtr.Zero;
-                });
+                    return CallWindowProc(prevProc, h, msg, wp, lp);
+                };
+                prevProc = SetWindowLongPtr(hwnd, -4, Marshal.GetFunctionPointerForDelegate(hook));
+            }
         };
         try
         {
@@ -233,6 +249,9 @@ public class CleanInterfaceTests
         }
         finally
         {
+            if (hwnd != IntPtr.Zero && prevProc != IntPtr.Zero)
+                SetWindowLongPtr(hwnd, -4, prevProc);
+            GC.KeepAlive(hook);
             window.Close();
         }
     }
