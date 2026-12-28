@@ -26,6 +26,7 @@ using Xunit;
 
 namespace CoreVeyX.Tests;
 
+[Collection("WPF language and theme")]
 public sealed class P2RegressionTests : IDisposable
 {
     private readonly DirectoryInfo _root = Directory.CreateTempSubdirectory("CoreVeyX-P2-");
@@ -461,6 +462,7 @@ public sealed class P2RegressionTests : IDisposable
     public void CrystalBadgeAndOverallWarningRenderIndependentlyOnBothStoragePages() =>
         V113AuditAndUiTests.RunOnWpfSta(() =>
         {
+            new LocalizationService().ApplyLanguage("en");
             var drive = new StorageDriveInfo { Model = "Synthetic", CrystalHealthStatus = CrystalDiskHealthStatus.Good,
                 CrystalHealthLabel = "Good", HealthState = HealthState.Critical, HealthSummary = "Critical fixture" };
             foreach (var view in new UserControl[] { new CoreVeyX.App.Views.HddSmartView(), new CoreVeyX.App.Views.SsdNvmeView() })

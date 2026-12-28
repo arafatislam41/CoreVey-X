@@ -1,7 +1,9 @@
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
 using CoreVeyX.App.Controls;
@@ -208,6 +210,21 @@ public class CleanInterfaceTests
         window.ShowInTaskbar = false;
         window.WindowStartupLocation = WindowStartupLocation.Manual;
         window.Left = window.Top = -24000;
+        window.SourceInitialized += (_, _) =>
+        {
+            // CI virtual monitors can be 1024x768, which clamps Show()'d windows via WM_GETMINMAXINFO.
+            if (PresentationSource.FromVisual(window) is HwndSource src)
+                src.AddHook((IntPtr _, int msg, IntPtr _, IntPtr lParam, ref bool handled) =>
+                {
+                    if (msg == 0x0024)
+                    {
+                        Marshal.WriteInt32(lParam, 32, 4096);
+                        Marshal.WriteInt32(lParam, 36, 4096);
+                        handled = true;
+                    }
+                    return IntPtr.Zero;
+                });
+        };
         try
         {
             window.Show();
