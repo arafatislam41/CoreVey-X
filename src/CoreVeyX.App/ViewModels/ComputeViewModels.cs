@@ -317,7 +317,8 @@ public sealed partial class GpuViewModel : ModuleViewModelBase
                 : "N/A";
 
             string vramText = g.VramUsedMb.HasValue && g.VramTotalMb.HasValue
-                ? $"{g.VramUsedMb / 1024.0:F2} / {g.VramTotalMb / 1024.0:F2} GiB ({g.VramLoadPercent:F0}%)"
+                ? $"{g.VramUsedMb / 1024.0:F2} / {g.VramTotalMb / 1024.0:F2} GiB"
+                    + (g.VramLoadPercent is double load && double.IsFinite(load) ? $" ({load:F0}%)" : "")
                 : g.VramTotalMb.HasValue ? $"{g.VramTotalMb / 1024.0:F2} GiB Total (usage N/A)"
                 : "N/A";
 

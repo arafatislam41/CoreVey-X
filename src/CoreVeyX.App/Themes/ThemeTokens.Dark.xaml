@@ -28,11 +28,11 @@
     <Color x:Key="StatusHealthySoftColor">#2422C55E</Color>
     <Color x:Key="StatusWarningColor">#F59E0B</Color>
     <Color x:Key="StatusWarningSoftColor">#24F59E0B</Color>
-    <Color x:Key="StatusCriticalColor">#EF4444</Color>
+    <Color x:Key="StatusCriticalColor">#FF7676</Color>
     <Color x:Key="StatusCriticalSoftColor">#24EF4444</Color>
     <Color x:Key="StatusMeasuredColor">#14B8A6</Color>
     <Color x:Key="StatusMeasuredSoftColor">#2414B8A6</Color>
-    <Color x:Key="StatusUnknownColor">#64748B</Color>
+    <Color x:Key="StatusUnknownColor">#94A3B8</Color>
     <Color x:Key="StatusUnknownSoftColor">#2464748B</Color>
 
     <Color x:Key="ChartGridColor">#1E2B40</Color>

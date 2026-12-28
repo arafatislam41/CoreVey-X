@@ -50,7 +50,25 @@ public sealed partial class StorageHealthHistoryViewModel : ModuleViewModelBase
         _historyRepo = historyRepo;
         _coordinator = coordinator;
         _localization = localization;
-        _localization.LanguageChanged += (_, _) => { OnPropertyChanged(nameof(Title)); OnPropertyChanged(nameof(Subtitle)); };
+        _localization.LanguageChanged += (_, _) =>
+        {
+            OnPropertyChanged(nameof(Title));
+            OnPropertyChanged(nameof(Subtitle));
+            if (_historyLoaded) UpdateHistorySummary();
+        };
+    }
+
+    private bool _historyLoaded;
+
+    private void UpdateHistorySummary()
+    {
+        if (SelectedDrive is null) return;
+        string Text(object value) => LocalizedTextExtension.Caption(value, _localization.CurrentLanguageCode);
+        var range = Text(SelectedTimeRange);
+        SummaryText = Snapshots.LastOrDefault() is { } latest
+            ? string.Format(_localization.Get("History.RangeStatus"), latest.DisplayModel, Text(latest.InterfaceBus),
+                Text(latest.HealthState), Snapshots.Count, range)
+            : string.Format(_localization.Get("History.EmptyRange"), SelectedDrive.DisplayModel, range);
     }
 
     private int _selectionVersion;
@@ -106,6 +124,7 @@ public sealed partial class StorageHealthHistoryViewModel : ModuleViewModelBase
         LastChangeText = "N/A";
         TemperatureHistorySeries = [];
         TemperatureHistoryTimestamps = [];
+        _historyLoaded = false;
         SummaryText = "Loading drive history…";
         if (SelectedDrive is null)
         {
@@ -138,10 +157,11 @@ public sealed partial class StorageHealthHistoryViewModel : ModuleViewModelBase
         if (version != _selectionVersion || SelectedDrive?.DriveUid != uid) return;
         foreach (var r in rows) Snapshots.Add(r);
         SnapshotCount = rows.Count;
+        _historyLoaded = true;
+        UpdateHistorySummary();
 
         if (rows.Count == 0)
         {
-            SummaryText = $"{SelectedDrive.DisplayModel} — no snapshots in selected range ({SelectedTimeRange}).";
             LastChangeText = "N/A";
             return;
         }
@@ -149,7 +169,6 @@ public sealed partial class StorageHealthHistoryViewModel : ModuleViewModelBase
         var first = rows[0];
         var latest = rows[^1];
         LastChangeText = latest.CapturedUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm");
-        SummaryText = $"{latest.DisplayModel} ({latest.InterfaceBus}) · Status: {latest.HealthState} · {rows.Count} snapshot(s) in {SelectedTimeRange}";
 
         var comp = DriveIdentityResolver.BuildComparisonTable(rows.Count > 1 ? first : null, latest);
         foreach (var c in comp) ComparisonRows.Add(c);
@@ -189,7 +208,7 @@ public sealed partial class StorageHealthHistoryViewModel : ModuleViewModelBase
 public sealed partial class CrashAnalyzerViewModel : ModuleViewModelBase
 {
     private readonly TelemetryCoordinator _coordinator;
-    private readonly WindowsCrashEventCorrelator _correlator;
+    private readonly ICrashEventCorrelator _correlator;
     private readonly LocalizationService _localization;
 
     public override string ModuleKey => "crash-analyzer";
@@ -214,7 +233,7 @@ public sealed partial class CrashAnalyzerViewModel : ModuleViewModelBase
 
     public CrashAnalyzerViewModel(
         TelemetryCoordinator coordinator,
-        WindowsCrashEventCorrelator correlator,
+        ICrashEventCorrelator correlator,
         LocalizationService localization,
         ISettingsService? settingsService = null)
     {
@@ -222,7 +241,24 @@ public sealed partial class CrashAnalyzerViewModel : ModuleViewModelBase
         _correlator = correlator;
         _localization = localization;
         _settingsService = settingsService;
-        _localization.LanguageChanged += (_, _) => { OnPropertyChanged(nameof(Title)); OnPropertyChanged(nameof(Subtitle)); };
+        _localization.LanguageChanged += (_, _) =>
+        {
+            OnPropertyChanged(nameof(Title));
+            OnPropertyChanged(nameof(Subtitle));
+            UpdateRecorderStatus();
+            if (_lastScan is not null) UpdateScanSummary(_lastScan);
+        };
+        UpdateRecorderStatus();
+    }
+
+    private IncidentScan? _lastScan;
+
+    private void UpdateScanSummary(IncidentScan scan)
+    {
+        string title = _localization.Get(scan.Complete ? "Crash.RecentLogs" : "Crash.PartialLogs");
+        var channels = scan.Channels.Select(c => c.Failure is not null ? c.Description
+            : string.Format(_localization.Get("Crash.ChannelCount"), c.Channel, c.Matches));
+        IncidentStatusText = string.Join(" · ", channels.Prepend(title));
     }
 
     partial void OnBlackBoxWindowMinutesChanged(int value)
@@ -264,12 +300,14 @@ public sealed partial class CrashAnalyzerViewModel : ModuleViewModelBase
     private async Task ScanEventLogsAsync()
     {
         UpdateRecorderStatus();
+        _lastScan = null;
         IncidentStatusText = "Reading System and Application logs…";
         var scan = await Task.Run(() => _correlator.Scan(_coordinator.BlackBox, lookbackDays: 14, maxEvents: 40));
         Incidents.Clear();
         foreach (var inc in scan.Incidents) Incidents.Add(inc);
         SelectedIncident = Incidents.FirstOrDefault();
-        IncidentStatusText = $"{(scan.Complete ? "Last 14 days" : "Incomplete log coverage")} · {scan.Coverage}";
+        _lastScan = scan;
+        UpdateScanSummary(scan);
     }
 
     [RelayCommand]
@@ -284,7 +322,7 @@ public sealed partial class CrashAnalyzerViewModel : ModuleViewModelBase
     {
         if (SelectedIncident is null)
         {
-            ExportIncidentStatusText = "Select an incident first.";
+            ExportIncidentStatusText = _localization.Get("Crash.SelectFirst");
             return;
         }
         string dir = _settingsService?.Current.DefaultExportDirectory
@@ -293,21 +331,21 @@ public sealed partial class CrashAnalyzerViewModel : ModuleViewModelBase
         string path = Path.Combine(dir, $"CoreVeyX-Incident-{SelectedIncident.OccurredUtc:yyyyMMdd-HHmmss}-{Guid.NewGuid():N}.json");
         string json = IncidentExport.Serialize(SelectedIncident, _settingsService?.Current.RedactSensitiveIdentifiersInExports ?? true);
         await File.WriteAllTextAsync(path, json);
-        ExportIncidentStatusText = $"Exported: {Path.GetFileName(path)}";
+        ExportIncidentStatusText = string.Format(_localization.Get("Crash.ExportedFile"), Path.GetFileName(path));
     }
 
     private void UpdateRecorderStatus()
     {
         BufferedFramesCount = _coordinator.BlackBox.FrameCount;
-        string mode = _coordinator.BlackBox.StorageDescription;
-        RecorderStatusText = $"Black Box: {BufferedFramesCount} frames buffered ({_coordinator.BlackBox.WindowMinutes} min window · {mode})";
+        RecorderStatusText = string.Format(_localization.Get("Crash.FrameStatus"), BufferedFramesCount,
+            _coordinator.BlackBox.WindowMinutes, _localization.Get("Crash.SessionNote"));
     }
 }
 
 public sealed partial class PcInspectionViewModel : ModuleViewModelBase
 {
     private readonly TelemetryCoordinator _coordinator;
-    private readonly WindowsCrashEventCorrelator _correlator;
+    private readonly ICrashEventCorrelator _correlator;
     private readonly ISettingsService _settingsService;
     private readonly LocalizationService _localization;
 
@@ -331,7 +369,7 @@ public sealed partial class PcInspectionViewModel : ModuleViewModelBase
 
     public PcInspectionViewModel(
         TelemetryCoordinator coordinator,
-        WindowsCrashEventCorrelator correlator,
+        ICrashEventCorrelator correlator,
         ISettingsService settingsService,
         LocalizationService localization)
     {
@@ -395,7 +433,7 @@ public sealed partial class PcInspectionViewModel : ModuleViewModelBase
             Encoder = global::System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
         LatestReport = report;
         OverallVerdictText = $"[{report.OverallStatus.ToString().ToUpperInvariant()}] {report.OverallSummary}";
-        CoverageSummaryText = $"{report.ChecksCompleted} Completed · {report.ChecksUnavailable} Unavailable · {report.ChecksRequiringManualConfirmation} Manual Pending";
+        CoverageSummaryText = string.Format(_localization.Get("Inspect.Coverage"), report.ChecksCompleted, report.ChecksUnavailable, report.ChecksRequiringManualConfirmation);
         Components.Clear();
         foreach (var c in report.Components) Components.Add(c);
     }

@@ -1,6 +1,7 @@
 <UserControl x:Class="CoreVeyX.App.Views.Suite.DiagnosticToolShellControl"
              x:Name="ShellRoot"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:i18n="clr-namespace:CoreVeyX.App.Services"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="clr-namespace:CoreVeyX.App.Controls">
     <StackPanel>
@@ -13,8 +14,8 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <StackPanel Grid.Column="0" Margin="0,0,12,0">
-                        <TextBlock Text="{Binding Title}" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
-                        <TextBlock Text="{Binding Subtitle}" Style="{StaticResource MutedCaptionText}" Margin="0,2,0,0"/>
+                        <TextBlock Text="{i18n:LocalizedText PageTitle, Path=ModuleKey}" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                        <TextBlock Text="{i18n:LocalizedText PageSubtitle, Path=ModuleKey}" Style="{StaticResource MutedCaptionText}" Margin="0,2,0,0"/>
                     </StackPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                         <Button Content="{DynamicResource Loc.Suite.Btn.Start}" Style="{StaticResource PrimaryButton}"
@@ -32,13 +33,13 @@
                 <Border Background="{DynamicResource StatusWarningSoftBrush}" BorderBrush="{DynamicResource StatusWarningBrush}"
                         BorderThickness="1" CornerRadius="6" Padding="10,7" Margin="0,0,0,8"
                         Visibility="{Binding HasSafetyWarning, Converter={StaticResource BoolToVis}}">
-                    <TextBlock Text="{Binding SafetyWarningText}" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="11.5" TextWrapping="Wrap"/>
+                    <TextBlock Text="{i18n:LocalizedText Safety, Path=SafetyWarningText}" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="11.5" TextWrapping="Wrap"/>
                 </Border>
 
                 <!-- Honest Technical Scope / Read-Only Safety Disclosure -->
                 <Border Style="{StaticResource SubTileCard}" Padding="10,6" Margin="0,0,0,10"
                         Visibility="{Binding HasDisclosureNotice, Converter={StaticResource BoolToVis}}">
-                    <TextBlock Text="{Binding DisclosureNotice}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11" TextWrapping="Wrap"/>
+                    <TextBlock Text="{i18n:LocalizedText Caption, Path=DisclosureNotice}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11" TextWrapping="Wrap"/>
                 </Border>
 
                 <!-- Live Progress & Status Strip -->
@@ -52,24 +53,24 @@
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" Text="{Binding CurrentStage}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                        <TextBlock Grid.Column="0" Text="{i18n:LocalizedText Caption, Path=CurrentStage}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
                         <StackPanel Grid.Column="1" Orientation="Horizontal">
-                            <TextBlock Text="{Binding ElapsedTimeDisplay, StringFormat='Elapsed: {0}'}" Style="{StaticResource TabularValueText}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,12,0"/>
+                            <TextBlock Text="{i18n:LocalizedText Loc.Format.Elapsed, Path=ElapsedTimeDisplay}" Style="{StaticResource TabularValueText}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,12,0"/>
                             <TextBlock Text="{Binding ErrorsDetectedDisplay}" Style="{StaticResource TabularValueText}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,12,0"/>
                             <TextBlock Text="{Binding ProgressPercent, StringFormat={}{0:F0}%}" Style="{StaticResource TabularValueText}" FontSize="11.5" FontWeight="SemiBold"/>
                         </StackPanel>
                     </Grid>
                     <ProgressBar Grid.Row="1" Value="{Binding ProgressPercent, Mode=OneWay}" Minimum="0" Maximum="100" Height="6"/>
                 </Grid>
-                <TextBlock Text="{Binding StatusBannerText}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                <TextBlock Text="{i18n:LocalizedText Caption, Path=StatusBannerText}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,0,0,10"/>
 
                 <!-- Level 1 4-KPI Summary Strip -->
                 <UniformGrid Columns="4" Margin="-4,0">
                     <Border Style="{StaticResource SubTileCard}" Margin="4">
                         <StackPanel>
-                            <TextBlock Text="{Binding PrimaryResultLabel}" Style="{StaticResource KpiLabelText}" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="{i18n:LocalizedText Caption, Path=PrimaryResultLabel}" Style="{StaticResource KpiLabelText}" TextTrimming="CharacterEllipsis"/>
                             <TextBlock Text="{Binding PrimaryResultValue}" Style="{StaticResource MonoDataText}" FontSize="17" FontWeight="SemiBold" Margin="0,3,0,2" TextTrimming="CharacterEllipsis"/>
-                            <TextBlock Text="{Binding ComparisonDeltaText}" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="{i18n:LocalizedText Caption, Path=ComparisonDeltaText}" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource SubTileCard}" Margin="4">
@@ -93,8 +94,8 @@
                     <Border Style="{StaticResource SubTileCard}" Margin="4">
                         <StackPanel>
                             <TextBlock Text="{DynamicResource Loc.Suite.Kpi.RunState}" Style="{StaticResource KpiLabelText}"/>
-                            <TextBlock Text="{Binding RunState}" Style="{StaticResource MonoDataText}" FontSize="15.5" FontWeight="SemiBold" Margin="0,3,0,2"/>
-                            <TextBlock Text="{Binding EngineDisplay}" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="{i18n:LocalizedText Caption, Path=RunState}" Style="{StaticResource MonoDataText}" FontSize="15.5" FontWeight="SemiBold" Margin="0,3,0,2"/>
+                            <TextBlock Text="{i18n:LocalizedText Caption, Path=EngineLabel}" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
                     </Border>
                 </UniformGrid>
@@ -148,25 +149,25 @@
                             </Grid.ColumnDefinitions>
                             <Border Grid.Column="0" Style="{StaticResource SubTileCard}" Padding="10,8">
                                 <StackPanel>
-                                    <TextBlock Text="LIVE WORKLOAD UTILIZATION" Style="{StaticResource KpiLabelText}" Margin="0,0,0,6"/>
+                                    <TextBlock Text="{DynamicResource Loc.View.LiveWorkloadUtilization}" Style="{StaticResource KpiLabelText}" Margin="0,0,0,6"/>
                                     <controls:LiveChartControl Height="140"
                                                                Series="{Binding LiveWorkloadSeries}"
                                                                Timestamps="{Binding LiveChartTimestamps}"
                                                                EventMarkers="{Binding LiveEventMarkers}"
                                                                YMin="0" YMax="100" UnitSuffix="%"
-                                                               EmptyMessage="Collecting live CPU/GPU load..."/>
+                                                               EmptyMessage="{DynamicResource Loc.View.CollectingLiveCpuGpuLoad}"/>
                                 </StackPanel>
                             </Border>
                             <Border Grid.Column="2" Style="{StaticResource SubTileCard}" Padding="10,8">
                                 <StackPanel>
-                                    <TextBlock Text="LIVE THERMAL TELEMETRY &amp; EVENT MARKERS" Style="{StaticResource KpiLabelText}" Margin="0,0,0,6"/>
+                                    <TextBlock Text="{DynamicResource Loc.View.LiveThermalTelemetryEventMarkers}" Style="{StaticResource KpiLabelText}" Margin="0,0,0,6"/>
                                     <controls:LiveChartControl Height="140"
                                                                Series="{Binding LiveThermalSeries}"
                                                                Timestamps="{Binding LiveChartTimestamps}"
                                                                EventMarkers="{Binding LiveEventMarkers}"
                                                                YMin="{Binding ThermalYMin}" YMax="{Binding ThermalYMax}"
                                                                UnitSuffix="{Binding ThermalUnitSuffix}"
-                                                               EmptyMessage="Thermal sensors require Advanced Mode or GPU driver telemetry."/>
+                                                               EmptyMessage="{DynamicResource Loc.View.ThermalSensorsRequireAdvancedModeOrGpu}"/>
                                 </StackPanel>
                             </Border>
                         </Grid>
@@ -179,7 +180,7 @@
                             </Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0" Text="{DynamicResource Loc.Suite.Section.Results}" Style="{StaticResource SectionTitleText}" VerticalAlignment="Center"/>
                             <StackPanel Grid.Column="1" Orientation="Horizontal">
-                                <Button Content="Copy Table" Style="{StaticResource SubtleButton}" Command="{Binding CopyResultsTableCommand}" Margin="0,0,6,0"/>
+                                <Button Content="{DynamicResource Loc.View.CopyTable}" Style="{StaticResource SubtleButton}" Command="{Binding CopyResultsTableCommand}" Margin="0,0,6,0"/>
                                 <Button Content="HTML" Style="{StaticResource SubtleButton}" Command="{Binding ExportHtmlCommand}" IsEnabled="{Binding CanExport}" Margin="0,0,6,0"/>
                                 <Button Content="CSV" Style="{StaticResource SubtleButton}" Command="{Binding ExportCsvCommand}" IsEnabled="{Binding CanExport}" Margin="0,0,6,0"/>
                                 <Button Content="JSON" Style="{StaticResource SubtleButton}" Command="{Binding ExportJsonCommand}" IsEnabled="{Binding CanExport}"/>
@@ -191,19 +192,19 @@
 
                         <DataGrid ItemsSource="{Binding ResultMetrics}" MaxHeight="340">
                             <DataGrid.Columns>
-                                <DataGridTextColumn Header="Category" Binding="{Binding Category}" Width="145"/>
-                                <DataGridTextColumn Header="Measured Metric" Binding="{Binding Name}" Width="1.5*">
+                                <DataGridTextColumn Header="{i18n:LocalizedText Loc.View.Category}" Binding="{Binding Category}" Width="145"/>
+                                <DataGridTextColumn Header="{i18n:LocalizedText Loc.View.MeasuredMetric}" Binding="{Binding Name}" Width="1.5*">
                                     <DataGridTextColumn.ElementStyle>
                                         <Style TargetType="TextBlock"><Setter Property="FontWeight" Value="SemiBold"/></Style>
                                     </DataGridTextColumn.ElementStyle>
                                 </DataGridTextColumn>
-                                <DataGridTextColumn Header="Value" Binding="{Binding Value}" Width="110">
+                                <DataGridTextColumn Header="{i18n:LocalizedText Loc.View.Value}" Binding="{Binding Value}" Width="110">
                                     <DataGridTextColumn.ElementStyle>
                                         <Style TargetType="TextBlock"><Setter Property="FontFamily" Value="{StaticResource MonoFont}"/></Style>
                                     </DataGridTextColumn.ElementStyle>
                                 </DataGridTextColumn>
-                                <DataGridTextColumn Header="Unit" Binding="{Binding Unit}" Width="120"/>
-                                <DataGridTextColumn Header="vs Previous" Binding="{Binding ComparisonDelta}" Width="95">
+                                <DataGridTextColumn Header="{i18n:LocalizedText Loc.View.Unit}" Binding="{Binding Unit}" Width="120"/>
+                                <DataGridTextColumn Header="{i18n:LocalizedText Loc.View.VsPrevious}" Binding="{Binding ComparisonDelta}" Width="95">
                                     <DataGridTextColumn.ElementStyle>
                                         <Style TargetType="TextBlock"><Setter Property="FontFamily" Value="{StaticResource MonoFont}"/></Style>
                                     </DataGridTextColumn.ElementStyle>
@@ -216,21 +217,21 @@
                 <!-- TAB 1: Saved SQLite Run History & Previous Comparison -->
                 <TabItem Header="{DynamicResource Loc.Suite.Tab.History}">
                     <StackPanel>
-                        <TextBlock Text="Select any saved run below to inspect its measured metrics or compare against newer runs."
+                        <TextBlock Text="{DynamicResource Loc.View.SelectAnySavedRunBelowToInspect}"
                                    Style="{StaticResource MutedCaptionText}" Margin="0,0,0,8"/>
                         <DataGrid ItemsSource="{Binding RunHistory}" SelectedItem="{Binding SelectedHistoryRun, Mode=TwoWay}" MaxHeight="360">
                             <DataGrid.Columns>
-                                <DataGridTextColumn Header="Date / Time" Binding="{Binding ExecutedAtDisplay}" Width="140"/>
-                                <DataGridTextColumn Header="State" Binding="{Binding FinalState}" Width="110"/>
-                                <DataGridTextColumn Header="Primary Result" Binding="{Binding PrimaryScoreDisplay}" Width="140">
+                                <DataGridTextColumn Header="{i18n:LocalizedText Loc.View.DateTime}" Binding="{Binding ExecutedAtDisplay}" Width="140"/>
+                                <DataGridTextColumn Header="{i18n:LocalizedText Loc.View.State}" Binding="{Binding FinalState}" Width="110"/>
+                                <DataGridTextColumn Header="{i18n:LocalizedText Loc.View.PrimaryResult}" Binding="{Binding PrimaryScoreDisplay}" Width="140">
                                     <DataGridTextColumn.ElementStyle>
                                         <Style TargetType="TextBlock"><Setter Property="FontFamily" Value="{StaticResource MonoFont}"/></Style>
                                     </DataGridTextColumn.ElementStyle>
                                 </DataGridTextColumn>
-                                <DataGridTextColumn Header="Duration (s)" Binding="{Binding DurationSeconds, StringFormat={}{0:F1}}" Width="85"/>
-                                <DataGridTextColumn Header="Errors" Binding="{Binding ErrorsDetected}" Width="65"/>
-                                <DataGridTextColumn Header="Max CPU/GPU °C" Binding="{Binding MaxCpuTempC, StringFormat={}{0:F1}}" Width="105"/>
-                                <DataGridTextColumn Header="Completion / Reason" Binding="{Binding CompletionReason}" Width="*"/>
+                                <DataGridTextColumn Header="{i18n:LocalizedText Loc.View.DurationSLabel}" Binding="{Binding DurationSeconds, StringFormat={}{0:F1}}" Width="85"/>
+                                <DataGridTextColumn Header="{i18n:LocalizedText Loc.View.Errors}" Binding="{Binding ErrorsDetected}" Width="65"/>
+                                <DataGridTextColumn Header="{i18n:LocalizedText Loc.View.MaxCpuGpuC}" Binding="{Binding MaxCpuTempC, StringFormat={}{0:F1}}" Width="105"/>
+                                <DataGridTextColumn Header="{i18n:LocalizedText Loc.View.CompletionReason}" Binding="{Binding CompletionReason}" Width="*"/>
                             </DataGrid.Columns>
                         </DataGrid>
                     </StackPanel>
@@ -241,21 +242,21 @@
                     <StackPanel>
                         <Border Style="{StaticResource SubTileCard}" Margin="0,0,0,8">
                             <StackPanel>
-                                <TextBlock Text="ENGINE &amp; UPSTREAM SOURCE ATTRIBUTION" Style="{StaticResource KpiLabelText}"/>
-                                <TextBlock Text="{Binding EngineDisplay}" FontWeight="SemiBold" FontSize="13" Margin="0,4,0,4"/>
+                                <TextBlock Text="{DynamicResource Loc.View.EngineUpstreamSourceAttribution}" Style="{StaticResource KpiLabelText}"/>
+                                <TextBlock Text="{i18n:LocalizedText Caption, Path=EngineLabel}" FontWeight="SemiBold" FontSize="13" Margin="0,4,0,4"/>
                                 <TextBlock Text="{Binding UpstreamAttributionDisplay}" Style="{StaticResource MutedCaptionText}"/>
                             </StackPanel>
                         </Border>
                         <Border Style="{StaticResource SubTileCard}" Margin="0,0,0,8">
                             <StackPanel>
-                                <TextBlock Text="LAST RUN HARDWARE &amp; PARAMETERS" Style="{StaticResource KpiLabelText}"/>
+                                <TextBlock Text="{DynamicResource Loc.View.LastRunHardwareParameters}" Style="{StaticResource KpiLabelText}"/>
                                 <TextBlock Text="{Binding LastRunHardwareSummary}" Style="{StaticResource MonoDataText}" FontSize="11.5" Margin="0,4,0,3" TextWrapping="Wrap"/>
                                 <TextBlock Text="{Binding LastRunParametersSummary}" Style="{StaticResource MutedCaptionText}" FontFamily="{StaticResource MonoFont}" FontSize="11"/>
                             </StackPanel>
                         </Border>
                         <Border Style="{StaticResource SubTileCard}">
                             <StackPanel>
-                                <TextBlock Text="METHODOLOGY &amp; TECHNICAL NOTES" Style="{StaticResource KpiLabelText}"/>
+                                <TextBlock Text="{DynamicResource Loc.View.MethodologyTechnicalNotes}" Style="{StaticResource KpiLabelText}"/>
                                 <TextBlock Text="{Binding LastRunNotes}" Style="{StaticResource MutedCaptionText}" Margin="0,4,0,0"/>
                             </StackPanel>
                         </Border>

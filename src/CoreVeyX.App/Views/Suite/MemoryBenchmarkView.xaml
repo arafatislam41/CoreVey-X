@@ -8,11 +8,11 @@
                 <TextBlock Text="{Binding MemoryHardwareConfig}" Style="{StaticResource MonoDataText}" FontSize="11.5" Margin="0,0,0,8"/>
                 <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal" Margin="0,0,18,4" VerticalAlignment="Center">
-                        <TextBlock Text="Main RAM Working Set (MiB):" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBlock Text="{DynamicResource Loc.View.MainRamWorkingSetMib}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                         <ComboBox ItemsSource="{Binding WorkingSetOptionsMb}" SelectedItem="{Binding WorkingSetMb}" Width="90"/>
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" Margin="0,0,18,4" VerticalAlignment="Center">
-                        <TextBlock Text="Threads:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBlock Text="{DynamicResource Loc.View.Threads}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                         <Slider Minimum="1" Maximum="{Binding MaxThreads}" Value="{Binding ThreadCount}" Width="110" TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center"/>
                         <TextBlock Text="{Binding ThreadCount}" Style="{StaticResource MonoDataText}" FontWeight="SemiBold" Margin="8,0,0,0" VerticalAlignment="Center"/>
                     </StackPanel>
@@ -21,9 +21,9 @@
         </suite:DiagnosticToolShellControl.EssentialParameters>
         <suite:DiagnosticToolShellControl.AdvancedParameters>
             <WrapPanel Orientation="Horizontal">
-                <CheckBox Content="Cache-to-RAM Sweep (32 KiB – Main RAM)" IsChecked="{Binding RunCacheSweep}" Margin="0,0,18,4"/>
-                <CheckBox Content="Sattolo Pointer-Chasing Random Latency (ns)" IsChecked="{Binding RunRandomLatency}" Margin="0,0,18,4"/>
-                <CheckBox Content="Pin NUMA Node #0 Affinity" IsChecked="{Binding PinNumaNode}" Margin="0,0,0,4"/>
+                <CheckBox Content="{DynamicResource Loc.View.CacheToRamSweep32KibMain}" IsChecked="{Binding RunCacheSweep}" Margin="0,0,18,4"/>
+                <CheckBox Content="{DynamicResource Loc.View.SattoloPointerChasingRandomLatencyNs}" IsChecked="{Binding RunRandomLatency}" Margin="0,0,18,4"/>
+                <CheckBox Content="{DynamicResource Loc.View.PinNumaNode0Affinity}" IsChecked="{Binding PinNumaNode}" Margin="0,0,0,4"/>
             </WrapPanel>
         </suite:DiagnosticToolShellControl.AdvancedParameters>
     </suite:DiagnosticToolShellControl>

@@ -138,6 +138,7 @@ public sealed partial class AboutViewModel : ModuleViewModelBase
         {
             OnPropertyChanged(nameof(Title));
             OnPropertyChanged(nameof(Subtitle));
+            if (_latestReport is not null) DisplayCompatibility(_latestReport);
         };
 
         foreach (var row in SystemCompatibilityEvaluator.GetVerifiedOsCompatibilityMatrix())
@@ -206,15 +207,48 @@ public sealed partial class AboutViewModel : ModuleViewModelBase
         var report = SystemCompatibilityEvaluator.Evaluate(_coordinator.LatestSnapshot, _coordinator.LatestInventory, env);
         _latestReport = report;
 
-        CompatVerdict = report.OverallVerdict;
-        CompatOsAndArch = $"{report.OperatingSystem} · OS: {report.OsArchitecture} · Process: {report.ProcessArchitecture}";
-        CompatFormFactor = $"{report.FormFactorLabel} · Boot: {report.FirmwareBootMode} · Mode: {report.ActiveAccessMode}";
-        CompatFirmwareAndSecurity =
-            $"HVCI Memory Integrity: {(report.IsHvciEnabled.HasValue ? (report.IsHvciEnabled.Value ? "Enabled" : "Off") : "Unknown")} · " +
-            $"Secure Boot: {(report.IsSecureBootEnabled.HasValue ? (report.IsSecureBootEnabled.Value ? "Enabled" : "Off") : "Unknown")} · " +
-            $"Smartmontools: {(report.IsSmartCtlAvailable ? "Ready" : "Missing")} · NVML: {(report.IsNvmlAvailable ? "Active" : "N/A")}";
+        DisplayCompatibility(report);
+    }
 
-        SyncCollection(CompatibilitySubsystems, report.Subsystems);
+    private void DisplayCompatibility(SystemCompatibilityReport report)
+    {
+        string T(string value) => LocalizedTextExtension.Caption(value, _localization.CurrentLanguageCode);
+        string Flag(bool? enabled) => T(enabled switch { true => "Enabled", false => "Off", _ => "Unknown" });
+
+        CompatVerdict = T(report.OverallVerdict);
+        CompatOsAndArch = string.Format(_localization.Get("Format.CompatPlatform"), report.OperatingSystem,
+            report.OsArchitecture, report.ProcessArchitecture);
+        CompatFormFactor = $"{report.FormFactorLabel} · Boot: {report.FirmwareBootMode} · Mode: {report.ActiveAccessMode}";
+        CompatFirmwareAndSecurity = string.Format(_localization.Get("Format.CompatSecurity"),
+            Flag(report.IsHvciEnabled), Flag(report.IsSecureBootEnabled),
+            T(report.IsSmartCtlAvailable ? "Ready" : "Missing"), T(report.IsNvmlAvailable ? "Active" : "N/A"));
+
+        // Reformat only the UI copy, retaining the original compatibility report for export.
+        SyncCollection(CompatibilitySubsystems, report.Subsystems.Select(item => item with
+        {
+            Subsystem = FormatCompatibilityLabel(item.Subsystem),
+            Details = FormatCompatibilityLabel(item.Details)
+        }).ToList());
+    }
+
+    private string FormatCompatibilityLabel(string value)
+    {
+        if (_localization.CurrentLanguageCode != "bn") return value;
+        string Format(string key, string detail) => string.Format(_localization.Get("Format." + key), detail);
+        if (value.StartsWith("Graphics (", StringComparison.Ordinal) && value.EndsWith(')'))
+            return Format("CompatGpuCount", value[10..^1]);
+        int start = value.IndexOf('(');
+        if (start > 0 && value.EndsWith(").", StringComparison.Ordinal))
+        {
+            string detail = value[(start + 1)..^2];
+            if (value.StartsWith("Direct hardware CPU thermal, clock, and power telemetry active (", StringComparison.Ordinal))
+                return Format("CompatCpu", detail);
+            if (value.StartsWith("Full SMART health, lifetime stats, and read-only GPT/MBR partition maps active via Smartmontools (", StringComparison.Ordinal))
+                return Format("CompatSmart", detail.Replace("drive(s)", "ড্রাইভ"));
+            if (value.StartsWith("Read-only SuperIO/EC sensors active (", StringComparison.Ordinal))
+                return Format("CompatBoard", detail.Replace(" temp", " তাপমাত্রা").Replace(" fan", " ফ্যান").Replace(" voltage", " ভোল্টেজ"));
+        }
+        return LocalizedTextExtension.Caption(value, _localization.CurrentLanguageCode);
     }
 
     [RelayCommand]

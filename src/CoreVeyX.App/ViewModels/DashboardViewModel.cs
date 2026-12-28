@@ -31,31 +31,45 @@ public sealed partial class DashboardViewModel : ModuleViewModelBase
         _localization = localization;
         AccessStatus = accessStatus;
         _coordinator = coordinator;
+        UpdateWarningSummary();
         _localization.LanguageChanged += (_, _) =>
         {
             OnPropertyChanged(nameof(Title));
             OnPropertyChanged(nameof(Subtitle));
+            OnPropertyChanged(nameof(DriverSummary));
+            OnPropertyChanged(nameof(DriverLastScanDisplay));
+            UpdateWarningSummary();
+            if (ThermalSeries.Count == 2)
+                ThermalSeries = [ThermalSeries[0] with { Name = _localization.Get("Dashboard.CpuTemp") },
+                                 ThermalSeries[1] with { Name = _localization.Get("Dashboard.GpuTemp") }];
+            if (_displayedSnapshot is not null)
+                UpdateLocalizedMetrics(_displayedSnapshot);
         };
     }
 
-    [ObservableProperty] private string _earlyWarningSummaryText = "Early Warning: No active hardware degradation signals detected.";
+    [ObservableProperty] private string _earlyWarningSummaryText = string.Empty;
     [ObservableProperty] private bool _hasEarlyWarnings;
 
     // v1.4.0 Compact Dashboard Driver Health Card
     private DriverManagerViewModel? _driverManager;
     private Func<int, Task>? _openDriverManagerTabAsync;
-    [ObservableProperty] private DriverHealthSummary _driverHealth = new();
-    [ObservableProperty] private string _driverLastScanDisplay = "Not scanned";
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(DriverSummary), nameof(DriverLastScanDisplay))]
+    private DriverHealthSummary _driverHealth = new();
+    public string DriverLastScanDisplay => DriverHealth.LastSuccessfulScanUtc?.ToLocalTime().ToString("yyyy-MM-dd HH:mm")
+        ?? _localization.Get("Drivers.NotScanned");
+    public string DriverSummary => !DriverHealth.HasCompletedScan
+        ? _localization.Get("Drivers.NotScanned")
+        : !DriverHealth.IsIndexAvailable
+            ? string.Format(_localization.Get("Dashboard.IndexUnavailable"), DriverHealth.TotalPresentDevices)
+            : string.Format(_localization.Get("Dashboard.DriverSummary"), DriverHealth.RecommendedUpdatesCount,
+                DriverHealth.OptionalUpdatesCount, DriverHealth.MissingDriversCount, DriverHealth.CoveredDevicesCount,
+                DriverHealth.TotalPresentDevices);
 
     public void AttachDriverManager(DriverManagerViewModel driverManager, Func<int, Task> openTabAsync)
     {
         _driverManager = driverManager;
         _openDriverManagerTabAsync = openTabAsync;
-        _driverManager.DriverHealthUpdated += summary =>
-        {
-            DriverHealth = summary;
-            DriverLastScanDisplay = summary.LastSuccessfulScanUtc?.ToLocalTime().ToString("yyyy-MM-dd HH:mm") ?? "Not scanned";
-        };
+        _driverManager.DriverHealthUpdated += summary => DriverHealth = summary;
     }
 
     [RelayCommand] private Task OpenDriverManagerOverviewAsync() => _openDriverManagerTabAsync?.Invoke(0) ?? Task.CompletedTask;
@@ -69,6 +83,7 @@ public sealed partial class DashboardViewModel : ModuleViewModelBase
             await _driverManager.ScanDriversAsync();
     }
 
+    [RelayCommand] private Task OpenMetricAsync(string key) => NavigateToModuleAsync?.Invoke(key) ?? Task.CompletedTask;
     [RelayCommand] private Task OpenPcInspectionAsync() => NavigateToModuleAsync?.Invoke("pc-inspection") ?? Task.CompletedTask;
     [RelayCommand] private Task OpenStorageHistoryAsync() => NavigateToModuleAsync?.Invoke("storage-history") ?? Task.CompletedTask;
     [RelayCommand] private Task OpenCrashAnalyzerAsync() => NavigateToModuleAsync?.Invoke("crash-analyzer") ?? Task.CompletedTask;
@@ -79,6 +94,7 @@ public sealed partial class DashboardViewModel : ModuleViewModelBase
     [ObservableProperty] private string _healthScoreBadgeText = "N/A";
     [ObservableProperty] private HealthState _overallHealthState = HealthState.Unknown;
     [ObservableProperty] private string _healthHeadline = "Collecting live hardware telemetry...";
+    [ObservableProperty] private string _originalHealthHeadline = "";
     [ObservableProperty] private double _thermalYMin = 20;
     [ObservableProperty] private double _thermalYMax = 105;
     [ObservableProperty] private string _thermalUnitSuffix = "°C";
@@ -103,6 +119,7 @@ public sealed partial class DashboardViewModel : ModuleViewModelBase
 
     // RAM KPI
     [ObservableProperty] private string _ramUsageDisplay = "N/A";
+    [ObservableProperty] private string _ramAvailableDisplay = "N/A";
     [ObservableProperty] private string _ramDetailDisplay = "N/A";
     [ObservableProperty] private HealthState _ramState = HealthState.Unknown;
     [ObservableProperty] private IReadOnlyList<double?> _ramSparkline = [];
@@ -175,17 +192,69 @@ public sealed partial class DashboardViewModel : ModuleViewModelBase
     public ObservableCollection<SensorDiagnosticEntry> UnavailableSensorNotices { get; } = [];
     public ObservableCollection<StorageDriveInfo> DriveOverview { get; } = [];
 
+    // Reformat the displayed sample on language changes, even while monitoring is paused.
+    private HardwareSnapshot? _displayedSnapshot;
+
+    private void UpdateLocalizedMetrics(HardwareSnapshot s)
+    {
+        string Text(string key) => _localization.Get("Dashboard." + key);
+        OriginalHealthHeadline = s.Health.Headline;
+        HealthHeadline = s.Health.OverallState switch
+        {
+            HealthState.Healthy => Text("HealthGood"),
+            HealthState.Warning => Text("HealthWarning"),
+            HealthState.Critical => Text("HealthCritical"),
+            _ => Text("HealthUnknown")
+        };
+        WarningCountText = string.Format(Text("WarningCount"), s.Health.Diagnostics.Count);
+        RamDetailDisplay = s.Ram.TotalPhysicalGb > 0
+            ? string.Format(Text("RamUsed"), s.Ram.UsedPhysicalGb, s.Ram.TotalPhysicalGb)
+            : "N/A";
+        RamAvailableDisplay = s.Ram.TotalPhysicalGb > 0 ? string.Format(Text("Free"), s.Ram.AvailablePhysicalGb) : "N/A";
+        var uptime = s.Cpu.Uptime;
+        UptimeDisplay = string.Format(Text("UpTimeFormat"), (int)uptime.TotalDays, uptime.Hours, uptime.Minutes);
+        int ssdCount = s.StorageDrives.Count(d => d.MediaKind is StorageMediaKind.NvmeSsd or StorageMediaKind.SataSsd);
+        int hddCount = s.StorageDrives.Count(d => d.MediaKind == StorageMediaKind.Hdd);
+        StorageSummaryDisplay = s.StorageDrives.Count > 0
+            ? string.Format(Text("Drives"), s.StorageDrives.Count, ssdCount, hddCount)
+            : Text("NoDrives");
+        var maxDiskTemp = s.StorageDrives.Max(d => d.TemperatureC);
+        StorageTempDisplay = string.Format(Text("PeakStorage"), FormatTemp(maxDiskTemp));
+        GpuName = s.Gpus.FirstOrDefault()?.Name ?? Text("GpuMissing");
+        UpdatePowerText(s.Power);
+    }
+
+    private void UpdatePowerText(PowerMetrics power)
+    {
+        PowerProvenanceLabel = power.WallPowerWatts.HasValue
+            ? power.AcInputWatts.HasValue ? _localization.Get("Dashboard.Psu") : _localization.Get("Dashboard.BatteryDc")
+            : power.EstimatedSystemWatts.HasValue
+                ? _localization.Get("Dashboard.Estimated")
+                : power.MeasuredComponentSumWatts.HasValue
+                    ? _localization.Get("Dashboard.Component")
+                    : "N/A";
+        PowerSubtext = power.WallPowerWatts.HasValue
+            ? power.WallPowerNote
+            : power.EstimatedSystemWatts.HasValue
+                ? string.Format(_localization.Get("Dashboard.MeasuredRails"), power.MeasuredComponentSumWatts?.ToString("F1") ?? "N/A")
+                : power.MeasuredComponentSumWatts.HasValue
+                    ? power.MeasuredComponentSummary
+                    : (power.ActivePowerPlan ?? _localization.Get("Dashboard.PowerMissing"));
+        var cost = power.EstimatedSessionCost is { } amount ? $" ({power.CurrencySymbol}{amount:F2})" : "";
+        PowerSessionEnergyDisplay = power.ActiveSessionWh > 0
+            ? $"{_localization.Get("Dashboard.Session")} {power.ActiveSessionWh:F2} Wh{cost}"
+            : _localization.Get("Dashboard.NoEnergy");
+    }
+
     protected override void OnSnapshotUpdated(HardwareSnapshot s, LiveTelemetryRingBuffer buffer, AppSettings settings)
     {
+        _displayedSnapshot = s;
         HealthScore = s.Health.OverallScore;
         HasHealthScore = s.Health.OverallScore.HasValue;
         HealthScoreBadgeText = s.Health.OverallScore.HasValue ? $"{s.Health.OverallScore.Value}/100" : "N/A";
         OverallHealthState = s.Health.OverallState;
-        HealthHeadline = s.Health.Headline;
         WarningCount = s.Health.Diagnostics.Count;
-        WarningCountText = s.Health.Diagnostics.Count == 0
-            ? "No warnings"
-            : $"{s.Health.Diagnostics.Count} warning(s)";
+        UpdateLocalizedMetrics(s);
 
         // CPU
         CpuName = s.Cpu.Name;
@@ -199,7 +268,6 @@ public sealed partial class DashboardViewModel : ModuleViewModelBase
         var primaryGpu = s.Gpus.FirstOrDefault();
         if (primaryGpu is not null)
         {
-            GpuName = primaryGpu.Name;
             GpuLoadDisplay = FormatVal(primaryGpu.CoreLoadPercent, "%");
             GpuTempDisplay = FormatTemp(primaryGpu.TemperatureC);
             GpuVramDisplay = primaryGpu.VramUsedMb.HasValue && primaryGpu.VramTotalMb.HasValue
@@ -208,7 +276,6 @@ public sealed partial class DashboardViewModel : ModuleViewModelBase
         }
         else
         {
-            GpuName = "No GPU telemetry";
             GpuLoadDisplay = "N/A";
             GpuTempDisplay = "N/A";
             GpuVramDisplay = "N/A";
@@ -218,20 +285,10 @@ public sealed partial class DashboardViewModel : ModuleViewModelBase
 
         // RAM (Win32 GlobalMemoryStatusEx divided by 1024^3 -> exact IEC GiB)
         RamUsageDisplay = s.Ram.TotalPhysicalGb > 0 ? $"{s.Ram.UsagePercent:F1} %" : "N/A";
-        RamDetailDisplay = s.Ram.TotalPhysicalGb > 0
-            ? $"{s.Ram.UsedPhysicalGb:F1} / {s.Ram.TotalPhysicalGb:F1} GiB used"
-            : "N/A";
         RamState = s.Health.MemoryState;
         RamSparkline = buffer.RamUsage;
 
         // Storage
-        int ssdCount = s.StorageDrives.Count(d => d.MediaKind is StorageMediaKind.NvmeSsd or StorageMediaKind.SataSsd);
-        int hddCount = s.StorageDrives.Count(d => d.MediaKind == StorageMediaKind.Hdd);
-        StorageSummaryDisplay = s.StorageDrives.Count > 0
-            ? $"{s.StorageDrives.Count} Drive(s) · {ssdCount} SSD / {hddCount} HDD"
-            : "No drives detected";
-        var maxDiskTemp = s.StorageDrives.Where(d => d.TemperatureC.HasValue).Select(d => d.TemperatureC!.Value).DefaultIfEmpty().Max();
-        StorageTempDisplay = s.StorageDrives.Any(d => d.TemperatureC.HasValue) ? $"Peak: {FormatTemp(maxDiskTemp)}" : "Temp: N/A";
         StorageState = s.Health.StorageState;
 
         // Power (strict separation of Wall/PSU vs Measured Components vs Estimated System)
@@ -244,23 +301,6 @@ public sealed partial class DashboardViewModel : ModuleViewModelBase
                 : s.Power.MeasuredComponentSumWatts.HasValue
                     ? DataProvenance.Measured
                     : DataProvenance.Unavailable;
-        PowerProvenanceLabel = s.Power.WallPowerWatts.HasValue
-            ? s.Power.AcInputWatts.HasValue ? "PSU INPUT" : "BATTERY DC"
-            : s.Power.EstimatedSystemWatts.HasValue
-                ? "ESTIMATED"
-                : s.Power.MeasuredComponentSumWatts.HasValue
-                    ? "COMPONENT"
-                    : "N/A";
-        PowerSubtext = s.Power.WallPowerWatts.HasValue
-            ? s.Power.WallPowerNote
-            : s.Power.EstimatedSystemWatts.HasValue
-                ? $"Measured rails: {s.Power.MeasuredComponentSumWatts:F1} W · Wall N/A"
-                : s.Power.MeasuredComponentSumWatts.HasValue
-                    ? s.Power.MeasuredComponentSummary
-                    : (s.Power.ActivePowerPlan ?? "Power telemetry unavailable");
-        PowerSessionEnergyDisplay = s.Power.ActiveSessionWh > 0
-            ? $"Session: {s.Power.ActiveSessionWh:F2} Wh ({s.Power.CurrencySymbol}{s.Power.EstimatedSessionCost:F2})"
-            : "Measured rails never mixed as estimates";
         PowerSparkline = buffer.PowerWatts;
 
         ActiveAccessMode = s.ActiveAccessMode;
@@ -312,12 +352,11 @@ public sealed partial class DashboardViewModel : ModuleViewModelBase
 
         ThermalSeries =
         [
-            new ChartSeries("CPU Temp", Color.FromRgb(245, 158, 11), cpuTemps, tUnit),
-            new ChartSeries("GPU Temp", Color.FromRgb(239, 68, 68), gpuTemps, tUnit)
+            new ChartSeries(_localization.Get("Dashboard.CpuTemp"), Color.FromRgb(245, 158, 11), cpuTemps, tUnit),
+            new ChartSeries(_localization.Get("Dashboard.GpuTemp"), Color.FromRgb(239, 68, 68), gpuTemps, tUnit)
         ];
 
         // Uptime & Status
-        UptimeDisplay = $"{(int)s.Cpu.Uptime.TotalDays}d {s.Cpu.Uptime.Hours:D2}h {s.Cpu.Uptime.Minutes:D2}m";
         BackendStatus = s.SensorBackendStatus;
         ActiveSensorCount = s.ActiveSensorCount;
 
@@ -352,20 +391,21 @@ public sealed partial class DashboardViewModel : ModuleViewModelBase
 
         SyncCollection(DriveOverview, s.StorageDrives);
 
-        // v1.3.0 Hardware Failure Early Warning summary
-        if (_coordinator is not null)
+        UpdateWarningSummary();
+    }
+
+    private void UpdateWarningSummary()
+    {
+        var warnings = _coordinator?.LatestEarlyWarnings;
+        HasEarlyWarnings = warnings is { Count: > 0 };
+        if (warnings is not { Count: > 0 })
         {
-            var warnings = _coordinator.LatestEarlyWarnings;
-            HasEarlyWarnings = warnings.Count > 0;
-            if (warnings.Count == 0)
-            {
-                EarlyWarningSummaryText = "Early Warning: No active hardware degradation signals detected.";
-            }
-            else
-            {
-                var top = warnings[0];
-                EarlyWarningSummaryText = $"[{top.Severity}] {top.WhatHappened} ({top.ComponentName}) — {warnings.Count} active finding(s).";
-            }
+            EarlyWarningSummaryText = _localization.Get("Dashboard.NoEarlyWarnings");
+            return;
         }
+
+        var top = warnings[0];
+        EarlyWarningSummaryText = string.Format(_localization.Get("Dashboard.Warnings"),
+            _localization.Get("EarlyWarning." + top.Severity), top.WhatHappened, top.ComponentName, warnings.Count);
     }
 }

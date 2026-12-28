@@ -1,5 +1,6 @@
 <UserControl x:Class="CoreVeyX.App.Views.ExportView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:i18n="clr-namespace:CoreVeyX.App.Services"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <StackPanel>
         <!-- PRIVACY REDACTION TOGGLE BANNER -->
@@ -15,9 +16,9 @@
         <UniformGrid Columns="2" Margin="-6,0,-6,14">
             <Border Style="{StaticResource PulseCard}" Margin="6">
                 <StackPanel>
-                    <TextBlock Text="COMPLETE HTML REPORT" Style="{StaticResource KpiLabelText}"/>
-                    <TextBlock Text="Self-Contained Diagnostic HTML" FontSize="16" FontWeight="SemiBold" Margin="0,6,0,6" Foreground="{DynamicResource TextPrimaryBrush}"/>
-                    <TextBlock Text="Includes executive health score, CPU/GPU/RAM telemetry, SMART drive status, measured vs estimated power breakdown, benchmarks, recent alerts, and WMI inventory. Zero external CDNs."
+                    <TextBlock Text="{DynamicResource Loc.View.CompleteHtmlReport}" Style="{StaticResource KpiLabelText}"/>
+                    <TextBlock Text="{DynamicResource Loc.View.SelfContainedDiagnosticHtml}" FontSize="16" FontWeight="SemiBold" Margin="0,6,0,6" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                    <TextBlock Text="{DynamicResource Loc.View.IncludesExecutiveHealthScoreCpuGpuRam}"
                                Style="{StaticResource MutedCaptionText}" Margin="0,0,0,16"/>
                     <Button Content="{DynamicResource Loc.Export.HtmlBtn}" Command="{Binding ExportHtmlCommand}" Style="{StaticResource PrimaryButton}"/>
                 </StackPanel>
@@ -25,9 +26,9 @@
 
             <Border Style="{StaticResource PulseCard}" Margin="6">
                 <StackPanel>
-                    <TextBlock Text="SYSTEM COMPATIBILITY REPORT" Style="{StaticResource KpiLabelText}"/>
-                    <TextBlock Text="Hardware &amp; OS Capability Report" FontSize="16" FontWeight="SemiBold" Margin="0,6,0,6" Foreground="{DynamicResource TextPrimaryBrush}"/>
-                    <TextBlock Text="Automatically profiles your CPU, GPU, motherboard SuperIO, RAM generation, storage buses, GPT/MBR, UEFI/BIOS, battery/UPS, and security posture against the verified compatibility matrix."
+                    <TextBlock Text="{DynamicResource Loc.View.SystemCompatibilityReport}" Style="{StaticResource KpiLabelText}"/>
+                    <TextBlock Text="{DynamicResource Loc.View.HardwareOsCapabilityReport}" FontSize="16" FontWeight="SemiBold" Margin="0,6,0,6" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                    <TextBlock Text="{DynamicResource Loc.View.AutomaticallyProfilesYourCpuGpuMotherboardSuperio}"
                                Style="{StaticResource MutedCaptionText}" Margin="0,0,0,16"/>
                     <Button Content="{DynamicResource Loc.Export.CompatButton}" Command="{Binding ExportCompatibilityReportCommand}" Style="{StaticResource PrimaryButton}"/>
                 </StackPanel>
@@ -35,9 +36,9 @@
 
             <Border Style="{StaticResource PulseCard}" Margin="6">
                 <StackPanel>
-                    <TextBlock Text="CURRENT SNAPSHOT CSV" Style="{StaticResource KpiLabelText}"/>
-                    <TextBlock Text="Structured Metrics CSV" FontSize="16" FontWeight="SemiBold" Margin="0,6,0,6" Foreground="{DynamicResource TextPrimaryBrush}"/>
-                    <TextBlock Text="RFC-4180 compliant spreadsheet export capturing all active hardware readings, data provenance flags (Measured / Estimated / Unavailable), and storage health attributes."
+                    <TextBlock Text="{DynamicResource Loc.View.CurrentSnapshotCsv}" Style="{StaticResource KpiLabelText}"/>
+                    <TextBlock Text="{DynamicResource Loc.View.StructuredMetricsCsv}" FontSize="16" FontWeight="SemiBold" Margin="0,6,0,6" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                    <TextBlock Text="{DynamicResource Loc.View.Rfc4180CompliantSpreadsheetExportCapturingAll}"
                                Style="{StaticResource MutedCaptionText}" Margin="0,0,0,16"/>
                     <Button Content="{DynamicResource Loc.Export.SnapshotBtn}" Command="{Binding ExportSnapshotCsvCommand}" Style="{StaticResource SubtleButton}"/>
                 </StackPanel>
@@ -45,9 +46,9 @@
 
             <Border Style="{StaticResource PulseCard}" Margin="6">
                 <StackPanel>
-                    <TextBlock Text="HISTORICAL SERIES CSV" Style="{StaticResource KpiLabelText}"/>
-                    <TextBlock Text="7-Day SQLite Telemetry CSV" FontSize="16" FontWeight="SemiBold" Margin="0,6,0,6" Foreground="{DynamicResource TextPrimaryBrush}"/>
-                    <TextBlock Text="Exports up to 5,000 persisted SQLite time-series samples (CPU/GPU/RAM load, temperatures, power watts, estimated flag, and health scores) for offline spreadsheet analysis."
+                    <TextBlock Text="{DynamicResource Loc.View.HistoricalSeriesCsv}" Style="{StaticResource KpiLabelText}"/>
+                    <TextBlock Text="{DynamicResource Loc.View.7DaySqliteTelemetryCsv}" FontSize="16" FontWeight="SemiBold" Margin="0,6,0,6" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                    <TextBlock Text="{DynamicResource Loc.View.ExportsUpTo5000PersistedSqlite}"
                                Style="{StaticResource MutedCaptionText}" Margin="0,0,0,16"/>
                     <Button Content="{DynamicResource Loc.Export.HistoryBtn}" Command="{Binding ExportHistoryCsvCommand}" Style="{StaticResource SubtleButton}"/>
                 </StackPanel>
@@ -58,7 +59,7 @@
             <Grid>
                 <StackPanel>
                     <TextBlock Text="{DynamicResource Loc.Export.StatusTitle}" Style="{StaticResource SectionTitleText}" Margin="0,0,0,6"/>
-                    <TextBlock Text="{Binding LastExportStatus}" Style="{StaticResource MutedCaptionText}"/>
+                    <TextBlock Text="{i18n:LocalizedText Caption, Path=LastExportStatus}" Style="{StaticResource MutedCaptionText}"/>
                 </StackPanel>
                 <Button Content="{DynamicResource Loc.Export.OpenLastBtn}" Command="{Binding OpenLastExportedFileCommand}"
                         Visibility="{Binding LastExportedFile, Converter={StaticResource BoolToVis}}"

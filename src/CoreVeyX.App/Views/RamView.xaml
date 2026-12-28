@@ -1,5 +1,6 @@
 <UserControl x:Class="CoreVeyX.App.Views.RamView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:i18n="clr-namespace:CoreVeyX.App.Services"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="clr-namespace:CoreVeyX.App.Controls">
     <StackPanel>
@@ -8,7 +9,7 @@
             <UniformGrid Columns="4" Margin="-4,0">
                 <Border Style="{StaticResource SubTileCard}" Margin="4">
                     <StackPanel>
-                        <TextBlock Text="MEMORY UTILIZATION" Style="{StaticResource KpiLabelText}"/>
+                        <TextBlock Text="{DynamicResource Loc.View.MemoryUtilization}" Style="{StaticResource KpiLabelText}"/>
                         <TextBlock Text="{Binding UsagePercentDisplay}" Style="{StaticResource MonoDataText}" FontSize="18" FontWeight="SemiBold" Margin="0,3,0,4"/>
                         <ProgressBar Value="{Binding UsageBarValue, Mode=OneWay}" Minimum="0" Maximum="100" Height="5"/>
                     </StackPanel>
@@ -17,21 +18,21 @@
                     <StackPanel>
                         <TextBlock Text="{DynamicResource Loc.Ram.UsedTotal}" Style="{StaticResource KpiLabelText}"/>
                         <TextBlock Text="{Binding UsedPhysicalDisplay}" Style="{StaticResource MonoDataText}" FontSize="18" FontWeight="SemiBold" Margin="0,3,0,1"/>
-                        <TextBlock Text="{Binding TotalPhysicalDisplay, StringFormat='of {0} total'}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                        <TextBlock Text="{i18n:LocalizedText Loc.Format.Total, Path=TotalPhysicalDisplay}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"/>
                     </StackPanel>
                 </Border>
                 <Border Style="{StaticResource SubTileCard}" Margin="4">
                     <StackPanel>
                         <TextBlock Text="{DynamicResource Loc.Ram.Available}" Style="{StaticResource KpiLabelText}"/>
                         <TextBlock Text="{Binding AvailablePhysicalDisplay}" Style="{StaticResource MonoDataText}" FontSize="18" FontWeight="SemiBold" Margin="0,3,0,1"/>
-                        <TextBlock Text="{Binding CommitDisplay, StringFormat='Commit: {0}'}" FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Text="{i18n:LocalizedText Loc.Format.Commit, Path=CommitDisplay}" FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"/>
                     </StackPanel>
                 </Border>
                 <Border Style="{StaticResource SubTileCard}" Margin="4">
                     <StackPanel>
                         <TextBlock Text="{DynamicResource Loc.Ram.SpeedThermal}" Style="{StaticResource KpiLabelText}"/>
                         <TextBlock Text="{Binding ClockDisplay}" Style="{StaticResource MonoDataText}" FontSize="18" FontWeight="SemiBold" Margin="0,3,0,1"/>
-                        <TextBlock Text="{Binding TemperatureDisplay, StringFormat='DIMM Temp: {0}'}" FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                        <TextBlock Text="{i18n:LocalizedText Loc.Format.DimmTemp, Path=TemperatureDisplay}" FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}"/>
                     </StackPanel>
                 </Border>
             </UniformGrid>
@@ -44,25 +45,25 @@
                     <StackPanel>
                         <Border Style="{StaticResource SubTileCard}" Padding="11,9" Margin="0,0,0,12">
                             <StackPanel>
-                                <TextBlock Text="PHYSICAL &amp; VIRTUAL MEMORY DISTRIBUTION" Style="{StaticResource KpiLabelText}" Margin="0,0,0,6"/>
-                                <controls:CompactBarChartControl Items="{Binding MemoryDistributionBars}" EmptyMessage="Memory allocation telemetry unavailable."/>
+                                <TextBlock Text="{DynamicResource Loc.View.PhysicalVirtualMemoryDistribution}" Style="{StaticResource KpiLabelText}" Margin="0,0,0,6"/>
+                                <controls:CompactBarChartControl Items="{Binding MemoryDistributionBars}" EmptyMessage="{DynamicResource Loc.View.MemoryAllocationTelemetryUnavailable}"/>
                             </StackPanel>
                         </Border>
                         <TextBlock Text="{DynamicResource Loc.Ram.TrendTitle}" Style="{StaticResource SectionTitleText}" Margin="0,0,0,8"/>
                         <controls:LiveChartControl Height="185" Series="{Binding RamSeries}" Timestamps="{Binding Timestamps}" YMin="0" YMax="100" UnitSuffix="%" Margin="0,0,0,12"/>
                         <DataGrid ItemsSource="{Binding MemoryDetails}" MaxHeight="240">
                             <DataGrid.Columns>
-                                <DataGridTextColumn Header="Metric" Binding="{Binding Property}" Width="210">
+                                <DataGridTextColumn Header="{i18n:LocalizedText Loc.View.Metric}" Binding="{i18n:LocalizedText Caption, Path=Property}" Width="210">
                                     <DataGridTextColumn.ElementStyle>
                                         <Style TargetType="TextBlock"><Setter Property="FontWeight" Value="SemiBold"/></Style>
                                     </DataGridTextColumn.ElementStyle>
                                 </DataGridTextColumn>
-                                <DataGridTextColumn Header="Value" Binding="{Binding Value}" Width="1.1*">
+                                <DataGridTextColumn Header="{i18n:LocalizedText Loc.View.Value}" Binding="{Binding Value}" Width="1.1*">
                                     <DataGridTextColumn.ElementStyle>
                                         <Style TargetType="TextBlock"><Setter Property="FontFamily" Value="{StaticResource MonoFont}"/></Style>
                                     </DataGridTextColumn.ElementStyle>
                                 </DataGridTextColumn>
-                                <DataGridTextColumn Header="Details" Binding="{Binding Detail}" Width="1.4*">
+                                <DataGridTextColumn Header="{i18n:LocalizedText Loc.View.Details}" Binding="{i18n:LocalizedText Caption, Path=Detail}" Width="1.4*">
                                     <DataGridTextColumn.ElementStyle>
                                         <Style TargetType="TextBlock">
                                             <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
@@ -78,12 +79,12 @@
                 <TabItem Header="{DynamicResource Loc.Ram.ModulesTitle}">
                     <DataGrid ItemsSource="{Binding Modules}" MaxHeight="340">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="Slot" Binding="{Binding Slot}" Width="110"/>
-                            <DataGridTextColumn Header="Capacity" Binding="{Binding Capacity}" Width="105"/>
-                            <DataGridTextColumn Header="Type" Binding="{Binding Type}" Width="145"/>
-                            <DataGridTextColumn Header="Speed" Binding="{Binding Speed}" Width="100"/>
-                            <DataGridTextColumn Header="Manufacturer" Binding="{Binding Manufacturer}" Width="140"/>
-                            <DataGridTextColumn Header="Part Number" Binding="{Binding PartNumber}" Width="*"/>
+                            <DataGridTextColumn Header="{i18n:LocalizedText Loc.View.Slot}" Binding="{Binding Slot}" Width="110"/>
+                            <DataGridTextColumn Header="{i18n:LocalizedText Loc.View.Capacity}" Binding="{Binding Capacity}" Width="105"/>
+                            <DataGridTextColumn Header="{i18n:LocalizedText Loc.View.Type}" Binding="{Binding Type}" Width="145"/>
+                            <DataGridTextColumn Header="{i18n:LocalizedText Loc.View.Speed}" Binding="{Binding Speed}" Width="100"/>
+                            <DataGridTextColumn Header="{i18n:LocalizedText Loc.View.Manufacturer}" Binding="{Binding Manufacturer}" Width="140"/>
+                            <DataGridTextColumn Header="{i18n:LocalizedText Loc.View.PartNumber}" Binding="{Binding PartNumber}" Width="*"/>
                         </DataGrid.Columns>
                     </DataGrid>
                 </TabItem>

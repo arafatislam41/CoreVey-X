@@ -24,7 +24,8 @@ $existing = @(
     'V140DriverManagerTests.DriverDownloadQueuePersistence_SavesAndRestoresInterruptedItemsAsPaused'
     'CrystalDiskUpstreamIntegrationTests.CrystalDiskMarkMethodology_BuildsExactUpstreamProfilesArgsAndAggregatesPeakScoreMinLatency'
 )
-$filters = @('FullyQualifiedName~CoreVeyX.Tests.P2RegressionTests.')
+$filters = @('FullyQualifiedName~CoreVeyX.Tests.P2RegressionTests.',
+             'FullyQualifiedName~CoreVeyX.Tests.CleanInterfaceTests.')
 $filters += $existing | ForEach-Object { "FullyQualifiedName=CoreVeyX.Tests.$_" }
 $testDll = Join-Path $artifacts 'bin\CoreVeyX.Tests\release\CoreVeyX.Tests.dll'
 $results = Join-Path $artifacts ('tests\' + [guid]::NewGuid().ToString('N'))
@@ -34,6 +35,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Regression tests failed.' }
 $log = [xml](Get-Content -LiteralPath (Join-Path $results 'P2.trx') -Raw -Encoding UTF8)
 $cases = @($log.TestRun.Results.UnitTestResult)
 if ($cases.Where({ $_.outcome -ne 'Passed' }).Count -gt 0) { throw 'Some selected tests did not pass.' }
+if (-not ($cases.testName -like 'CoreVeyX.Tests.CleanInterfaceTests.*')) { throw 'Missing interface tests' }
 foreach ($name in $existing) {
     if (-not ($cases.testName -like "CoreVeyX.Tests.$name*")) { throw "Missing test $name" }
 }

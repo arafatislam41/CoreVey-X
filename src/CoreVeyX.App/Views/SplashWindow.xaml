@@ -1,5 +1,6 @@
 <Window x:Class="CoreVeyX.App.Views.SplashWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        FontFamily="{DynamicResource UiFont}"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="CoreVey X"
         Icon="pack://application:,,,/CoreVeyX;component/Assets/app.ico"
@@ -36,28 +37,28 @@
                 </Border>
                 <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock Text="CoreVey" FontFamily="Segoe UI Variable, Segoe UI" FontSize="22" FontWeight="SemiBold" Foreground="#F8FAFC"/>
-                        <TextBlock Text=" X" FontFamily="Segoe UI Variable, Segoe UI" FontSize="22" FontWeight="Bold" Foreground="#00D4FF"/>
+                        <TextBlock Text="CoreVey" FontFamily="{DynamicResource UiFont}" FontSize="22" FontWeight="SemiBold" Foreground="#F8FAFC"/>
+                        <TextBlock Text=" X" FontFamily="{DynamicResource UiFont}" FontSize="22" FontWeight="Bold" Foreground="#00D4FF"/>
                     </StackPanel>
-                    <TextBlock Text="Hardware Intelligence &amp; Diagnostics"
-                               FontFamily="Segoe UI Variable, Segoe UI" FontSize="12" Foreground="#94A3B8" Margin="0,2,0,0"/>
+                    <TextBlock Text="{DynamicResource Loc.View.HardwareIntelligenceDiagnostics}"
+                               FontFamily="{DynamicResource UiFont}" FontSize="12" Foreground="#94A3B8" Margin="0,2,0,0"/>
                 </StackPanel>
             </StackPanel>
 
             <!-- Real Initialization Status -->
             <StackPanel Grid.Row="1" VerticalAlignment="Center" Margin="0,20,0,12">
                 <TextBlock x:Name="StatusText"
-                           Text="Initializing hardware monitoring..."
-                           FontFamily="Segoe UI Variable, Segoe UI" FontSize="12" Foreground="#A6B4CA" Margin="0,0,0,8"/>
+                           Text="{DynamicResource Loc.View.InitializingHardwareMonitoring}"
+                           FontFamily="{DynamicResource UiFont}" FontSize="12" Foreground="#A6B4CA" Margin="0,0,0,8"/>
                 <ProgressBar Height="4" IsIndeterminate="True" Background="#141E30" Foreground="#00D4FF" BorderThickness="0"/>
             </StackPanel>
 
             <!-- Compact Footer -->
             <Grid Grid.Row="2">
                 <TextBlock x:Name="VersionBadgeText" Text="Version 1.5.2-beta"
-                           FontFamily="Cascadia Mono, Consolas" FontSize="11" Foreground="#94A3B8" HorizontalAlignment="Left"/>
+                           FontFamily="{DynamicResource MonoFont}" FontSize="11" Foreground="#94A3B8" HorizontalAlignment="Left"/>
                 <TextBlock Text="© 2026 Md. Arafat Islam"
-                           FontFamily="Segoe UI Variable, Segoe UI" FontSize="11" Foreground="#64748B" HorizontalAlignment="Right"/>
+                           FontFamily="{DynamicResource UiFont}" FontSize="11" Foreground="#64748B" HorizontalAlignment="Right"/>
             </Grid>
         </Grid>
     </Border>

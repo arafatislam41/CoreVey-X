@@ -222,7 +222,7 @@ public sealed class AppSettings
     public string ElectricityCurrencySymbol { get; set; } = "৳";
     public double ElectricityTariffPerKwh { get; set; } = 8.95;
     public string? LastSelectedModuleKey { get; set; }
-    public List<string> ExpandedNavigationGroups { get; set; } = ["hardware", "storage"];
+    public List<string> ExpandedNavigationGroups { get; set; } = ["hardware"];
     public Dictionary<string, int> SelectedModuleTabs { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, bool> ExpandedSections { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     public int MaxHistoryRows { get; set; } = 500_000;

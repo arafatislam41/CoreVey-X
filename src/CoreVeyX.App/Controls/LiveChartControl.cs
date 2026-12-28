@@ -1,3 +1,4 @@
+using CoreVeyX.App.Services;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Input;
@@ -64,9 +65,13 @@ public sealed class LiveChartControl : FrameworkElement
         Interlocked.Increment(ref _totalFrames);
     }
 
-    private static readonly Typeface LegendTypeface = new(new FontFamily("Segoe UI Variable Text, Segoe UI, Nirmala UI"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
-    private static readonly Typeface AxisTypeface = new(new FontFamily("Cascadia Mono, Consolas"), FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
-    private static readonly Typeface EmptyTypeface = new(new FontFamily("Segoe UI Variable Text, Segoe UI, Nirmala UI"), FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
+    private static readonly FontFamily UiTypeface = Application.Current?.TryFindResource("UiFont") as FontFamily
+        ?? new FontFamily("Segoe UI, Nirmala UI");
+    private static readonly FontFamily MonoTypeface = Application.Current?.TryFindResource("MonoFont") as FontFamily
+        ?? new FontFamily("Consolas, Nirmala UI");
+    private static readonly Typeface LegendTypeface = new(UiTypeface, FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
+    private static readonly Typeface AxisTypeface = new(MonoTypeface, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
+    private static readonly Typeface EmptyTypeface = new(UiTypeface, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
     private static readonly SolidColorBrush FallbackGridBrush = CreateFrozenBrush(Color.FromRgb(40, 50, 70));
     private static readonly SolidColorBrush FallbackCardBgBrush = CreateFrozenBrush(Color.FromArgb(235, 22, 28, 38));
     private static readonly Pen WhiteDotBorderPen = CreateFrozenPen(Brushes.White, 1.5);
@@ -145,8 +150,20 @@ public sealed class LiveChartControl : FrameworkElement
     private Point? _hoverPoint;
     private int _lastHoverIndex = -1;
 
+    private static readonly DependencyProperty CaptionLanguageProperty =
+        DependencyProperty.Register("CaptionLanguage", typeof(string), typeof(LiveChartControl),
+            new FrameworkPropertyMetadata("en", FrameworkPropertyMetadataOptions.AffectsRender));
+
+    private string Caption(ChartSeries series) =>
+        LocalizedTextExtension.Caption(series.Name, (string)GetValue(CaptionLanguageProperty));
+
     public LiveChartControl()
     {
+        SetBinding(CaptionLanguageProperty, new System.Windows.Data.Binding(nameof(UiLanguage.Code))
+        {
+            Source = UiLanguage.Current
+        });
+        SetResourceReference(EmptyMessageProperty, "Loc.Dashboard.Waiting");
         ClipToBounds = true;
         IsVisibleChanged += (_, e) =>
         {
@@ -271,8 +288,8 @@ public sealed class LiveChartControl : FrameworkElement
                     }
                 }
                 string txt = lastVal.HasValue
-                    ? $"{s.Name}: {lastVal.Value:F1}{(string.IsNullOrEmpty(s.Unit) ? UnitSuffix : s.Unit)}"
-                    : $"{s.Name}: N/A";
+                    ? $"{Caption(s)}: {lastVal.Value:F1}{(string.IsNullOrEmpty(s.Unit) ? UnitSuffix : s.Unit)}"
+                    : $"{Caption(s)}: N/A";
                 var ft = new FormattedText(txt, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, LegendTypeface, 11.2, textSecondary, dpi);
                 if (legendX + ft.Width < w - padRight)
                 {
@@ -451,7 +468,7 @@ public sealed class LiveChartControl : FrameworkElement
                     var paint = GetSeriesPaint(s.StrokeColor);
                     dc.DrawEllipse(paint.Solid, WhiteDotBorderPen, new Point(snapX, py), 3.5, 3.5);
                 }
-                lines.Add($"{s.Name}: {(val.HasValue ? $"{val.Value:F1}{(string.IsNullOrEmpty(s.Unit) ? UnitSuffix : s.Unit)}" : "N/A")}");
+                lines.Add($"{Caption(s)}: {(val.HasValue ? $"{val.Value:F1}{(string.IsNullOrEmpty(s.Unit) ? UnitSuffix : s.Unit)}" : "N/A")}");
             }
 
             string tipText = string.Join("\n", lines);

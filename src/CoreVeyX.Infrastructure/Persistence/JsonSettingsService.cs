@@ -60,7 +60,7 @@ public sealed class JsonSettingsService : ISettingsService
             value.AutomaticUpdateChecksEnabled = false;
             value.AutomaticDownloadEnabled = false;
         }
-        value.ExpandedNavigationGroups ??= ["hardware", "storage"];
+        value.ExpandedNavigationGroups ??= ["hardware"];
         value.ExpandedSections ??= new(StringComparer.OrdinalIgnoreCase);
         value.SelectedModuleTabs ??= new(StringComparer.OrdinalIgnoreCase);
         value.PollingIntervalMs = Math.Clamp(value.PollingIntervalMs, 1000, 10000);

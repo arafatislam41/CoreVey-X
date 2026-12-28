@@ -4,6 +4,7 @@ using System.Text;
 using System.Xml.Linq;
 using CoreVeyX.Core.Analytics;
 using CoreVeyX.Core.Models;
+using CoreVeyX.Core.Services;
 
 namespace CoreVeyX.Infrastructure.System;
 
@@ -11,7 +12,7 @@ namespace CoreVeyX.Infrastructure.System;
 /// Read-only native wevtapi.dll Windows Event Log &amp; Minidump metadata collector for Crash Analyzer.
 /// Zero external NuGet dependencies, never uploads memory dumps, and degrades gracefully in Standard Mode.
 /// </summary>
-public sealed class WindowsCrashEventCorrelator
+public sealed class WindowsCrashEventCorrelator : ICrashEventCorrelator
 {
     private const uint EvtQueryChannelPath = 0x1;
     private const uint EvtQueryReverseDirection = 0x200;

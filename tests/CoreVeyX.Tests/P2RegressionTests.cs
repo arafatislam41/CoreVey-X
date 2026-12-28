@@ -807,6 +807,10 @@ public sealed class P2RegressionTests : IDisposable
                 view.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.Background);
             }
             Layout();
+            var cache = Assert.IsType<Expander>(view.FindName("CacheDetails"));
+            Assert.False(cache.IsExpanded);
+            cache.IsExpanded = true;
+            Layout();
             var report = new DriverCacheAuditReport(1, 1024, 2, 2048, 3, 3072, 4, 4096, 7168, [], []);
             vm.CacheAudit = report;
             Layout();

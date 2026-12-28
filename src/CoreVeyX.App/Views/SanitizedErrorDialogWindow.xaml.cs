@@ -12,7 +12,7 @@ public partial class SanitizedErrorDialogWindow : Window
         InitializeComponent();
         var (summary, details) = SensitiveTextSanitizer.FormatException(exception);
         HeadlineText.Text = headline;
-        SummaryText.Text = $"{summary}\nDiagnostic details were saved to the local log with personal paths redacted.";
+        SummaryText.Text = summary;
         _sanitizedDetails = details;
         SanitizedDetailsBox.Text = details;
     }

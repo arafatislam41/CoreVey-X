@@ -1,3 +1,6 @@
+using CoreVeyX.App.Services;
+using CoreVeyX.Core.Localization;
+using CoreVeyX.Core.Models;
 using System.Collections;
 using System.Reflection;
 using System.Text;
@@ -51,13 +54,16 @@ public static class DataGridEnhancements
 
         var menu = new ContextMenu();
 
-        var copyCell = new MenuItem { Header = "Copy Cell Value" };
+        var copyCell = new MenuItem();
+        copyCell.SetBinding(HeaderedItemsControl.HeaderProperty, new LocalizedTextExtension("Loc.Table.CopyCell").CreateBinding());
         copyCell.Click += (_, _) => CopyCurrentCell(grid);
 
-        var copyRow = new MenuItem { Header = "Copy Selected Row" };
+        var copyRow = new MenuItem();
+        copyRow.SetBinding(HeaderedItemsControl.HeaderProperty, new LocalizedTextExtension("Loc.Table.CopyRow").CreateBinding());
         copyRow.Click += (_, _) => CopySelectedRow(grid);
 
-        var copyTable = new MenuItem { Header = "Copy Entire Table (TSV)" };
+        var copyTable = new MenuItem();
+        copyTable.SetBinding(HeaderedItemsControl.HeaderProperty, new LocalizedTextExtension("Loc.Table.CopyTable").CreateBinding());
         copyTable.Click += (_, _) => CopyEntireTable(grid);
 
         menu.Items.Add(copyCell);
@@ -154,7 +160,8 @@ public static class DataGridEnhancements
             return string.Empty;
 
         var sb = new StringBuilder();
-        sb.AppendLine(string.Join('\t', visibleCols.Select(c => Sanitize(c.Header?.ToString()))));
+        sb.AppendLine(string.Join('\t', visibleCols.Select(c =>
+            Sanitize(c.Header is TextBlock label ? label.Text : c.Header?.ToString()))));
 
         IEnumerable source = grid.Items;
         foreach (var item in source)
@@ -169,12 +176,27 @@ public static class DataGridEnhancements
 
     private static string ExtractCellText(object item, DataGridColumn column)
     {
-        if (column is DataGridBoundColumn boundCol && boundCol.Binding is Binding binding)
+        // Template cells may be virtualized. Prefer their explicit copy value when available.
+        var source = column.ClipboardContentBinding ?? (column as DataGridBoundColumn)?.Binding;
+        if (source is MultiBinding { Converter: LocalizedTextExtension { Path: string labelPath } converter })
+        {
+            object? value = labelPath == "." ? item : ResolvePropertyPath(item, labelPath);
+            return converter.Convert([UiLanguage.Current.Code, value!], typeof(string), null!,
+                System.Globalization.CultureInfo.CurrentCulture)?.ToString() ?? "";
+        }
+        if (source is Binding binding)
         {
             string? path = binding.Path?.Path;
             if (!string.IsNullOrWhiteSpace(path))
             {
                 object? val = ResolvePropertyPath(item, path);
+                if (item is StorageDriveInfo drive)
+                {
+                    if (path == nameof(StorageDriveInfo.PowerOnFormatted))
+                        return LocalizedTextExtension.FormatHours(drive.PowerOnHours, UiLanguage.Current.Code);
+                    if (val is HealthState state)
+                        return LocalizationCatalog.Get("Dashboard." + state, UiLanguage.Current.Code);
+                }
                 if (val is null)
                     return "N/A";
                 if (!string.IsNullOrWhiteSpace(binding.StringFormat))

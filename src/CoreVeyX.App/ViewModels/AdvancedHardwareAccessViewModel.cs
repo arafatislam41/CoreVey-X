@@ -164,14 +164,17 @@ public sealed partial class AdvancedHardwareAccessViewModel : ObservableObject
         HeaderStatusText = _localization.Get(eval.StatusTitleKey);
         var baseTooltip = _localization.Get(eval.StatusTooltipKey);
         var clickCue = _localization.Get("PermStatus.ClickToTogglePanel");
-        HeaderStatusTooltip = $"{baseTooltip}\n({eval.DynamicSummaryLine})\n{clickCue}";
+        DynamicSummaryText = string.Format(_localization.Get("AccessPanel.Counts"),
+            eval.ActiveCapabilityCount, eval.RestrictedCapabilityCount)
+            + (eval.HardwareDependentCount > 0
+                ? string.Format(_localization.Get("AccessPanel.HardwareCount"), eval.HardwareDependentCount) : "");
+        HeaderStatusTooltip = $"{baseTooltip}\n({DynamicSummaryText})\n{clickCue}";
 
         DetectedPrivilegeDisplay = _localization.Get(eval.IsAdministrator
             ? "AccessPanel.PrivilegeAdmin"
             : "AccessPanel.PrivilegeStandard");
         DetectedPawnIoState = eval.PawnIoState;
-        DetectedPawnIoDisplay = env.PawnIoDiagnostics?.StatusLabel ?? (env.IsPawnIoInstalled ? "Installed" : "Not Installed");
-        DynamicSummaryText = eval.DynamicSummaryLine;
+        DetectedPawnIoDisplay = _localization.Get("Option.PawnIoDriverState." + eval.PawnIoState);
         LearnMoreButtonText = _localization.Get(IsLearnMoreExpanded ? "AccessPanel.Btn.HideDetails" : "AccessPanel.Btn.LearnMore");
 
         SyncCapabilityRows(AdvancedCapabilities, eval.AdvancedAccessCapabilities);
@@ -529,6 +532,23 @@ public sealed partial class AdvancedHardwareAccessViewModel : ObservableObject
         }
     }
 
+    private string CapabilityDetail(string? detail)
+    {
+        if (string.IsNullOrEmpty(detail)) return string.Empty;
+        string Format(string key, string text) => string.Format(_localization.Get("Format." + key), text);
+        if (detail.EndsWith(" drive(s)", StringComparison.Ordinal))
+            return Format("AccessDrives", detail[..^" drive(s)".Length]);
+        if (detail.EndsWith(" disk layout(s)", StringComparison.Ordinal))
+            return Format("AccessDisks", detail[..^" disk layout(s)".Length]);
+        if (detail.EndsWith(" active sensor(s)", StringComparison.Ordinal))
+            return Format("AccessSensors", detail[..^" active sensor(s)".Length]);
+        if (detail.EndsWith(" fan channel(s)", StringComparison.Ordinal))
+            return Format("AccessFans", detail[..^" fan channel(s)".Length]);
+        if (detail.StartsWith("Admin + ", StringComparison.Ordinal) && detail.EndsWith(" sensor probes", StringComparison.Ordinal))
+            return Format("AccessProbes", detail[8..^" sensor probes".Length]);
+        return LocalizedTextExtension.Caption(detail, _localization.CurrentLanguageCode);
+    }
+
     private void SyncCapabilityRows(
         ObservableCollection<LocalizedCapabilityRow> target,
         IReadOnlyList<HardwareCapabilityItem> source)
@@ -540,7 +560,7 @@ public sealed partial class AdvancedHardwareAccessViewModel : ObservableObject
                 _localization.Get(item.TitleKey),
                 item.State,
                 _localization.Get(item.StatusBadgeKey),
-                item.DetailText)).ToList();
+                CapabilityDetail(item.DetailText))).ToList();
 
             if (target.Count == desired.Count)
             {

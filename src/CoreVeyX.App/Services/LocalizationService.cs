@@ -1,4 +1,6 @@
 using System.Windows;
+using System.Windows.Media;
+using System.Windows.Threading;
 using CoreVeyX.Core.Localization;
 
 namespace CoreVeyX.App.Services;
@@ -16,6 +18,17 @@ public sealed class LocalizationService
     public event EventHandler<string>? LanguageChanged;
 
     public string Get(string key) => LocalizationCatalog.Get(key, CurrentLanguageCode);
+
+    private static void Remeasure(DependencyObject visual)
+    {
+        if (visual is UIElement element)
+        {
+            if (element.Visibility == Visibility.Collapsed) return;
+            element.InvalidateMeasure();
+        }
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(visual); ++i)
+            Remeasure(VisualTreeHelper.GetChild(visual, i));
+    }
 
     public void ApplyLanguage(string? languageCode)
     {
@@ -41,6 +54,18 @@ public sealed class LocalizationService
                 else
                 {
                     merged.Add(dict);
+                }
+
+                UiLanguage.Current.Set(normalized);
+                // Theme and language dictionaries may change in one dispatcher turn.
+                // Re-measure the generated presenters after resource bindings have settled.
+                if (existing?[SentinelKey] as string != normalized)
+                {
+                    app.Dispatcher.InvokeAsync(() =>
+                    {
+                        foreach (Window window in app.Windows)
+                            if (window.IsVisible) Remeasure(window);
+                    }, DispatcherPriority.Loaded);
                 }
             }
 

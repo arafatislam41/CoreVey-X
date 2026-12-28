@@ -31,7 +31,7 @@ $manifests = foreach ($pair in $expected) {
     }
     $path
 }
-$files = @('tools/7zip/7zr.exe','tools/7zip/LICENSE.txt','tools/smartmontools/smartctl.exe',
+$files = @('Assets/Fonts/OFL.txt','tools/7zip/7zr.exe','tools/7zip/LICENSE.txt','tools/smartmontools/smartctl.exe',
     'tools/smartmontools/COPYING.txt','tools/smartmontools/SOURCE_OFFER.txt','Data/SdiIndexes/index_manifest.json',
     'Data/SdiIndexes/SDI_Update.torrent','Data/SdiIndexes/DP_Test.bin','sqlite.dll')
 foreach ($file in $files) {
@@ -72,6 +72,9 @@ Assert-InventoryRejected { Assert-PackageNoticeCoverage $noticeFixture @('Exampl
 Assert-InventoryRejected { Assert-PackageNoticeCoverage $noticeFixture @('Example.Core') } 'Missing package in THIRD_PARTY_LICENSES'
 [pscustomobject]@{testName='DistributionInventory.F31_ExactPackageIdsInBothNoticeFiles'; outcome='Passed'}
 $inputFile = Join-Path $stage 'ThirdParty\review-inputs.sha256'
+if (!(Select-String -LiteralPath $inputFile -SimpleMatch 'Assets/Fonts/OFL.txt' -Quiet)) {
+    throw 'The local font license must be included in the reviewed inputs.'
+}
 $approval = @{reviewer='synthetic'; sha256=(Get-FileHash -LiteralPath $inputFile).Hash
     approved=@{NuGet=$true; MPL=$true; smartmontools=$true; '7zr'=$true; SDI=$false}}
 $approvalPath = Join-Path $review 'review.json'

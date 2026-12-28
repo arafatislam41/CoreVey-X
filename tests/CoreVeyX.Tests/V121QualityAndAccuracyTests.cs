@@ -278,6 +278,7 @@ public sealed class V121QualityAndAccuracyTests
             Assert.True(controls.Contains("MonoDataText"));
             var uiFont = Assert.IsType<FontFamily>(controls["UiFont"]);
             Assert.Contains("Segoe UI Variable", uiFont.Source, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("Hind Siliguri", uiFont.Source, StringComparison.OrdinalIgnoreCase);
             Assert.Contains("Nirmala UI", uiFont.Source, StringComparison.OrdinalIgnoreCase);
         });
     }

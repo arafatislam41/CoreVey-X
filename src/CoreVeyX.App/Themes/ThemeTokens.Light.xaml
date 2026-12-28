@@ -24,13 +24,13 @@
     <Color x:Key="AccentSecondaryColor">#1D4ED8</Color>
     <Color x:Key="StatusInfoColor">#2563EB</Color>
 
-    <Color x:Key="StatusHealthyColor">#16A34A</Color>
+    <Color x:Key="StatusHealthyColor">#146C38</Color>
     <Color x:Key="StatusHealthySoftColor">#1A16A34A</Color>
-    <Color x:Key="StatusWarningColor">#D97706</Color>
+    <Color x:Key="StatusWarningColor">#96500B</Color>
     <Color x:Key="StatusWarningSoftColor">#1AD97706</Color>
-    <Color x:Key="StatusCriticalColor">#DC2626</Color>
+    <Color x:Key="StatusCriticalColor">#BC2020</Color>
     <Color x:Key="StatusCriticalSoftColor">#1ADC2626</Color>
-    <Color x:Key="StatusMeasuredColor">#0D9488</Color>
+    <Color x:Key="StatusMeasuredColor">#0C7368</Color>
     <Color x:Key="StatusMeasuredSoftColor">#1A0D9488</Color>
     <Color x:Key="StatusUnknownColor">#64748B</Color>
     <Color x:Key="StatusUnknownSoftColor">#1A64748B</Color>

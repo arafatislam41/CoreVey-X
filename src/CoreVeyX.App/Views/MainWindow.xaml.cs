@@ -33,6 +33,7 @@ public partial class MainWindow : Window
         SizeChanged += (_, _) => UpdateResponsiveAccessPanelLayout();
         Loaded += (_, _) => UpdateResponsiveAccessPanelLayout();
         PreviewKeyDown += OnMainWindowPreviewKeyDown;
+        NavigationTreeControl.AddHandler(Button.ClickEvent, new RoutedEventHandler(OnNavigationClick));
         StateChanged += (_, _) =>
         {
             if (DataContext is MainWindowViewModel vm)
@@ -49,7 +50,26 @@ public partial class MainWindow : Window
     {
         if (DataContext is not MainWindowViewModel vm) return;
 
-        if (e.Key == Key.F5 || (e.Key == Key.R && (Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control))
+        if (e.Key == Key.K && Keyboard.Modifiers == ModifierKeys.Control)
+        {
+            ShellViewport.ScrollToLeftEnd();
+            NavigationPane.Visibility = Visibility.Visible;
+            NavigationSearch.Focus();
+            NavigationSearch.SelectAll();
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Escape && vm.HasSearchText)
+        {
+            ClearNavigationSearch(sender, e);
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Escape && _compactNavigation && NavigationPane.IsVisible)
+        {
+            NavigationPane.Visibility = Visibility.Collapsed;
+            NavigationToggle.Focus();
+            e.Handled = true;
+        }
+        else if (e.Key == Key.F5 || (e.Key == Key.R && (Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control))
         {
             if (vm.RefreshNowCommand.CanExecute(null))
                 _ = vm.RefreshNowCommand.ExecuteAsync(null);
@@ -63,6 +83,90 @@ public partial class MainWindow : Window
     }
 
     private bool _compactNavigation;
+
+    private void ClearNavigationSearch(object sender, RoutedEventArgs e)
+    {
+        NavigationSearch.Clear();
+        NavigationSearch.Focus();
+    }
+
+    private void NavigationSearch_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (DataContext is not MainWindowViewModel vm) return;
+        if (e.Key == Key.Down)
+        {
+            CollectVisibleNavigationButtons(NavigationTreeControl).FirstOrDefault()?.Focus();
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Enter && vm.IsSearching && vm.VisibleNavigation.FirstOrDefault() is { } first)
+        {
+            if (vm.NavigateCommand.CanExecute(first))
+            {
+                _ = vm.NavigateCommand.ExecuteAsync(first);
+                FinishNavigation();
+            }
+            e.Handled = true;
+        }
+    }
+
+    private void OnNavigationClick(object sender, RoutedEventArgs e)
+    {
+        if (e.OriginalSource is Button { Tag: NavigationNode { IsLeaf: true } })
+            FinishNavigation();
+    }
+
+    private void FinishNavigation()
+    {
+        if (_compactNavigation)
+            NavigationPane.Visibility = Visibility.Collapsed;
+        if (_compactNavigation || NavigationSearch.IsKeyboardFocused)
+            ContentScrollViewer.Focus();
+    }
+
+    private void RevealSelectedPage()
+    {
+        Dispatcher.InvokeAsync(() =>
+        {
+            if (NavigationPane.IsVisible && DataContext is MainWindowViewModel { IsSearching: false })
+                CollectVisibleNavigationButtons(NavigationTreeControl)
+                    .FirstOrDefault(b => b.Tag is NavigationNode { IsSelected: true })?.BringIntoView();
+        }, System.Windows.Threading.DispatcherPriority.Loaded);
+    }
+
+    private void NavigationVisibilityChanged(object sender, DependencyPropertyChangedEventArgs e)
+    {
+        if ((bool)e.NewValue)
+        {
+            if (_compactNavigation && DataContext is MainWindowViewModel { AccessPanel.IsOpen: true } vm)
+                vm.AccessPanel.ClosePanelCommand.Execute(null);
+            RevealSelectedPage();
+        }
+        UpdateBackdrops();
+    }
+
+    private void AccessVisibilityChanged(object sender, DependencyPropertyChangedEventArgs e)
+    {
+        if ((bool)e.NewValue && _compactNavigation)
+            NavigationPane.Visibility = Visibility.Collapsed;
+        UpdateBackdrops();
+    }
+
+    private void DismissOverlay(object sender, MouseButtonEventArgs e)
+    {
+        if (sender == NavigationBackdrop)
+            NavigationPane.Visibility = Visibility.Collapsed;
+        else if (DataContext is MainWindowViewModel vm)
+            vm.AccessPanel.ClosePanelCommand.Execute(null);
+        e.Handled = true;
+    }
+
+    private void UpdateBackdrops()
+    {
+        if (AccessBackdrop is null || RightAccessPanel is null) return;
+        NavigationBackdrop.Visibility = _compactNavigation && NavigationPane.IsVisible ? Visibility.Visible : Visibility.Collapsed;
+        AccessBackdrop.Visibility = Grid.GetColumn(RightAccessPanel) == 0 && RightAccessPanel.IsVisible ? Visibility.Visible : Visibility.Collapsed;
+    }
+
     private void ToggleNavigation(object sender, RoutedEventArgs e)
     {
         ShellViewport.ScrollToLeftEnd();
@@ -77,13 +181,19 @@ public partial class MainWindow : Window
         if (SidebarColumn is not null)
         {
             bool compact = ActualWidth is > 0 and < 980;
-            NavigationPane.Width = ActualWidth < 1040 ? 216 : 256;
+            NavigationPane.Width = compact || ActualWidth >= 1150 ? 264 : 238;
             SidebarColumn.Width = new GridLength(compact ? 0 : NavigationPane.Width);
             Grid.SetColumnSpan(NavigationPane, compact ? 2 : 1);
             NavigationToggle.Visibility = compact ? Visibility.Visible : Visibility.Collapsed;
-            if (_compactNavigation != compact)
-                NavigationPane.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
+            bool changed = _compactNavigation != compact;
             _compactNavigation = compact;
+            if (changed) NavigationPane.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
+
+            var stacked = ActualWidth < 660;
+            Grid.SetColumnSpan(PageHeading, stacked ? 2 : 1);
+            Grid.SetRow(PageActions, stacked ? 1 : 0);
+            Grid.SetColumn(PageActions, stacked ? 0 : 1);
+            Grid.SetColumnSpan(PageActions, stacked ? 2 : 1);
         }
 
         // Dock side-by-side on wide displays (>= 1480 DIPs);
@@ -103,13 +213,7 @@ public partial class MainWindow : Window
             RightAccessPanel.Width = 358;
             RightAccessPanel.Effect = null;
         }
-
-        // Preserve readable page title across 1366x768 and high-DPI (125% / 150% / 200%) widths
-        bool compactHeader = ActualWidth > 0 && ActualWidth < 1200;
-        if (LiveTelemetryPill is not null)
-            LiveTelemetryPill.Visibility = compactHeader ? Visibility.Collapsed : Visibility.Visible;
-        if (ResetStatsButton is not null)
-            ResetStatsButton.Visibility = ActualWidth > 0 && ActualWidth < 1060 ? Visibility.Collapsed : Visibility.Visible;
+        UpdateBackdrops();
     }
 
     /// <summary>
@@ -193,9 +297,13 @@ public partial class MainWindow : Window
 
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (e.PropertyName == nameof(MainWindowViewModel.VisibleNavigation))
+            SidebarScrollViewer.ScrollToTop();
+
         if (e.PropertyName == nameof(MainWindowViewModel.CurrentModule))
         {
             ContentScrollViewer?.ScrollToTop();
+            RevealSelectedPage();
             if (SuppressAnimations)
             {
                 SnapEntranceAnimationToEnd();

@@ -332,6 +332,7 @@ public sealed partial class ThermalFanViewModel : ModuleViewModelBase
     [ObservableProperty] private string _thermalSummary = "Collecting thermal telemetry...";
 
     // Motherboard / SuperIO KPIs
+    [ObservableProperty] private UiMessage? _boardSource;
     [ObservableProperty] private string _boardSummary = "Motherboard · Read-Only Sensor Monitor";
     [ObservableProperty] private string _superIoChipDisplay = "Not Detected (Requires Admin + PawnIO)";
     [ObservableProperty] private string _motherboardTempDisplay = "N/A";
@@ -400,6 +401,7 @@ public sealed partial class ThermalFanViewModel : ModuleViewModelBase
         ActiveFansDisplay = $"{tf.ActiveFanCount} / {tf.Fans.Count}";
         ThermalSummary = tf.ThermalStatusSummary;
 
+        BoardSource = new("Format.BoardSource", mb.BoardName, mb.DataSource);
         BoardSummary = $"{mb.BoardName} · Source: {mb.DataSource} (Read-Only)";
         SuperIoChipDisplay = !string.IsNullOrWhiteSpace(mb.SuperIoChipName)
             ? $"{mb.SuperIoChipName} ({mb.Temperatures.Count}T / {mb.Fans.Count}F / {mb.Voltages.Count}V)"

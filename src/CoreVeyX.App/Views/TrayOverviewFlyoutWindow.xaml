@@ -1,5 +1,6 @@
 <Window x:Class="CoreVeyX.App.Views.TrayOverviewFlyoutWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        FontFamily="{DynamicResource UiFont}"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         WindowStyle="None"
         AllowsTransparency="True"
@@ -35,11 +36,11 @@
                     </Viewbox>
                     <TextBlock x:Name="TitleText" Text="CoreVey X" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
                 </StackPanel>
-                <TextBlock x:Name="ModeBadgeText" Grid.Column="1" Text="Standard Mode" FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                <TextBlock x:Name="ModeBadgeText" Grid.Column="1" Text="{DynamicResource Loc.View.StandardMode}" FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
             </Grid>
 
             <Border Background="{DynamicResource CardElevatedBrush}" CornerRadius="5" Padding="10,8" Margin="0,0,0,8">
-                <TextBlock x:Name="SummaryText" FontFamily="Cascadia Mono, Consolas" FontSize="11.5"
+                <TextBlock x:Name="SummaryText" FontFamily="{DynamicResource MonoFont}" FontSize="11.5"
                            Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap" LineHeight="18"/>
             </Border>
 

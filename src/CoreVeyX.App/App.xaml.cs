@@ -207,7 +207,7 @@ public partial class App : Application
             services.AddSingleton<HardwareTopologyViewModel>();
 
             // v1.3.0 Intelligent Diagnostics Modules
-            services.AddSingleton<WindowsCrashEventCorrelator>();
+            services.AddSingleton<ICrashEventCorrelator, WindowsCrashEventCorrelator>();
             services.AddSingleton<StorageHealthHistoryViewModel>();
             services.AddSingleton<CrashAnalyzerViewModel>();
             services.AddSingleton<PcInspectionViewModel>();
@@ -227,6 +227,7 @@ public partial class App : Application
             // saved window placement, expanded sections, and selected module tabs restore cleanly on startup.
             var settingsService = _serviceProvider.GetRequiredService<ISettingsService>();
             await settingsService.LoadAsync();
+            locService.ApplyLanguage(settingsService.Current.LanguageCode);
             if (!isAutomatedRun &&
                 Environment.ProcessPath is string exe && settingsService is JsonSettingsService json &&
                 json.HasPersistedStartupPreference)
@@ -400,11 +401,7 @@ public partial class App : Application
                         mainVm.TogglePauseCommand.Execute(null);
                         trayService.UpdateMetric(coordinator.IsPaused ? null : coordinator.LatestSnapshot,
                             settingsService.Current.TrayIconDisplayMode, settingsService.Current.TemperatureUnit);
-                        trayService.UpdateTooltip(SystemTrayTooltipFormatter.FormatLiveTooltip(
-                            coordinator.LatestSnapshot,
-                            settingsService.Current.TemperatureUnit,
-                            coordinator.IsPaused,
-                            safetySupervisor.IsAnyIntensiveToolRunning));
+                        UpdateLiveTooltip(coordinator.LatestSnapshot);
                     });
                     trayService.ToggleNotificationsRequested += () => Dispatcher.BeginInvoke(async () =>
                     {
@@ -424,18 +421,21 @@ public partial class App : Application
                     trayService.ExitRequested += () => Dispatcher.BeginInvoke(() => _ = RequestExplicitExitAsync());
 
                     trayService.Initialize();
+                    void UpdateLiveTooltip(HardwareSnapshot? snapshot)
+                    {
+                        trayService.UpdateTooltip(SystemTrayTooltipFormatter.FormatLiveTooltip(
+                            snapshot, settingsService.Current.TemperatureUnit, coordinator.IsPaused,
+                            safetySupervisor.IsAnyIntensiveToolRunning, locService.CurrentLanguageCode));
+                    }
+                    // A paused session may not deliver another snapshot after a language switch.
+                    locService.LanguageChanged += (_, _) => UpdateLiveTooltip(coordinator.LatestSnapshot);
                     coordinator.BackgroundSnapshotCaptured += snap =>
                     {
-                        string tip = SystemTrayTooltipFormatter.FormatLiveTooltip(
-                            snap,
-                            settingsService.Current.TemperatureUnit,
-                            coordinator.IsPaused,
-                            safetySupervisor.IsAnyIntensiveToolRunning);
                         Dispatcher.BeginInvoke(() =>
                         {
                             trayService.UpdateMetric(coordinator.IsPaused ? null : snap,
                                 settingsService.Current.TrayIconDisplayMode, settingsService.Current.TemperatureUnit);
-                            trayService.UpdateTooltip(tip);
+                            UpdateLiveTooltip(snap);
                         });
                     };
 
@@ -464,7 +464,7 @@ public partial class App : Application
                         catch { }
                     };
                 }
-                splash?.UpdateStatus("Initializing hardware telemetry & SMART diagnostics...");
+                splash?.UpdateStatus(locService.Get("Splash.Starting"));
                 if (startHiddenInTray)
                 {
                     coordinator.IsHiddenInTray = true;

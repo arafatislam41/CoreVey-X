@@ -397,6 +397,7 @@ public sealed partial class RamTesterViewModel : DiagnosticSuiteViewModelBase
     [ObservableProperty] private int _durationSeconds = 45;
     [ObservableProperty] private int _maxPasses = 2;
     [ObservableProperty] private MemoryTestPattern _selectedPattern = MemoryTestPattern.AllPatterns;
+    [ObservableProperty] private UiMessage? _ramBudget;
     [ObservableProperty] private string _ramHeadroomSummary = "Calculating safe OS-reserved RAM budget...";
 
     public RamTesterViewModel(
@@ -413,6 +414,7 @@ public sealed partial class RamTesterViewModel : DiagnosticSuiteViewModelBase
         base.OnSnapshotUpdated(snapshot, buffer, settings);
         var check = Supervisor.EvaluatePreCheck(ToolKind, snapshot, DurationSeconds, 100, AllocationMb);
         SafeMaxRamMb = Math.Max(64, check.SafeRamAllocationLimitMb);
+        RamBudget = new("Format.RamBudget", snapshot.Ram.AvailablePhysicalGb, snapshot.Ram.TotalPhysicalGb, SafeMaxRamMb);
         RamHeadroomSummary = $"Available: {snapshot.Ram.AvailablePhysicalGb:F1} GiB / {snapshot.Ram.TotalPhysicalGb:F1} GiB · Safe Test Ceiling: {SafeMaxRamMb:N0} MiB (OS Reserve Protected)";
     }
 
@@ -466,6 +468,7 @@ public sealed partial class VramTesterViewModel : DiagnosticSuiteViewModelBase
     [ObservableProperty] private int _durationSeconds = 45;
     [ObservableProperty] private int _maxPasses = 2;
     [ObservableProperty] private MemoryTestPattern _selectedPattern = MemoryTestPattern.AllPatterns;
+    [ObservableProperty] private UiMessage? _vramBudget;
     [ObservableProperty] private string _vramHeadroomSummary = "Detecting GPU VRAM budget...";
 
     public VramTesterViewModel(
@@ -504,12 +507,14 @@ public sealed partial class VramTesterViewModel : DiagnosticSuiteViewModelBase
     {
         if (SelectedAdapter is null)
         {
+            VramBudget = new("Caption.NoHardwareGpu");
             VramHeadroomSummary = "No hardware GPU detected.";
             SafeMaxVramMb = 64;
             return;
         }
         SafeMaxVramMb = Math.Max(64, SafetySupervisorEvaluator.ComputeSafeVramAllocationLimitMb(SelectedAdapter.DedicatedVideoMemoryMb, Supervisor.CurrentPolicy));
         if (AllocationMb > SafeMaxVramMb) AllocationMb = SafeMaxVramMb;
+        VramBudget = new("Format.VramBudget", SelectedAdapter.Name, SelectedAdapter.DedicatedVideoMemoryMb, SafeMaxVramMb);
         VramHeadroomSummary = $"{SelectedAdapter.Name}: {SelectedAdapter.DedicatedVideoMemoryMb:N0} MiB Dedicated VRAM · Safe User-Mode Ceiling: {SafeMaxVramMb:N0} MiB (Desktop Headroom Reserved)";
     }
 

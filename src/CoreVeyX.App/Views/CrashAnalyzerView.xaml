@@ -1,5 +1,6 @@
 <UserControl x:Class="CoreVeyX.App.Views.CrashAnalyzerView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:i18n="clr-namespace:CoreVeyX.App.Services"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="clr-namespace:CoreVeyX.App.Controls">
     <StackPanel>
@@ -7,18 +8,22 @@
         <Border Style="{StaticResource PulseCard}" Margin="0,0,0,12" Padding="15,13">
             <StackPanel>
                 <Grid Margin="0,0,0,10">
-                    <StackPanel>
-                        <TextBlock Text="{DynamicResource Loc.Crash.RecorderTitle}" Style="{StaticResource SectionTitleText}"/>
-                        <TextBlock Text="{Binding RecorderStatusText}" Style="{StaticResource MutedCaptionText}" Margin="0,2,0,0"/>
-                        <TextBlock Text="{Binding IncidentStatusText}" Style="{StaticResource MutedCaptionText}" Margin="0,2,0,0"/>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,0,12,0">
+                        <TextBlock TextWrapping="Wrap" Text="{DynamicResource Loc.Crash.RecorderTitle}" Style="{StaticResource SectionTitleText}"/>
+                        <TextBlock Text="{Binding RecorderStatusText}" Style="{StaticResource MutedCaptionText}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                        <TextBlock Text="{i18n:LocalizedText Caption, Path=IncidentStatusText}" Style="{StaticResource MutedCaptionText}" TextWrapping="Wrap" Margin="0,2,0,0"/>
                     </StackPanel>
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <WrapPanel Grid.Column="1" MaxWidth="465" HorizontalAlignment="Right" VerticalAlignment="Center">
                         <TextBlock Text="{DynamicResource Loc.Crash.WindowLabel}" VerticalAlignment="Center" Margin="0,0,6,0" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
                         <ComboBox ItemsSource="{Binding WindowOptionsMinutes}" SelectedItem="{Binding BlackBoxWindowMinutes}" MinWidth="68" Margin="0,0,8,0"/>
                         <Button Content="{DynamicResource Loc.Crash.RefreshBtn}" Command="{Binding ScanEventLogsCommand}" Style="{StaticResource PrimaryButton}" Margin="0,0,8,0"/>
                         <Button Content="{DynamicResource Loc.Crash.ExportBtn}" Command="{Binding ExportIncidentJsonCommand}" Style="{StaticResource SubtleButton}" Margin="0,0,8,0"/>
                         <Button Content="{DynamicResource Loc.Crash.DeleteHistoryBtn}" Command="{Binding ClearBlackBoxCommand}" Style="{StaticResource SubtleButton}"/>
-                    </StackPanel>
+                    </WrapPanel>
                 </Grid>
 
                 <TextBlock Text="{Binding ExportIncidentStatusText}" FontSize="11.5" Foreground="{DynamicResource AccentPrimaryBrush}" Margin="0,0,0,4"
@@ -35,12 +40,12 @@
                 <TextBlock Text="{DynamicResource Loc.Crash.IncidentsTitle}" Style="{StaticResource SectionTitleText}" Margin="0,0,0,8"/>
                 <DataGrid ItemsSource="{Binding Incidents}" SelectedItem="{Binding SelectedIncident}" MaxHeight="200" IsReadOnly="True" AutoGenerateColumns="False">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="Time (UTC)" Binding="{Binding OccurredUtc, StringFormat='yyyy-MM-dd HH:mm'}" Width="135"/>
-                        <DataGridTextColumn Header="Type" Binding="{Binding IncidentKind}" Width="165"/>
-                        <DataGridTextColumn Header="Provider" Binding="{Binding ProviderName}" Width="175"/>
-                        <DataGridTextColumn Header="Event ID" Binding="{Binding EventId}" Width="75"/>
-                        <DataGridTextColumn Header="Confidence" Binding="{Binding Confidence}" Width="125"/>
-                        <DataGridTextColumn Header="Summary" Binding="{Binding Summary}" Width="*"/>
+                        <DataGridTextColumn Header="{i18n:LocalizedText Loc.View.TimeUtc}" Binding="{Binding OccurredUtc, StringFormat='yyyy-MM-dd HH:mm'}" Width="135"/>
+                        <DataGridTextColumn Header="{i18n:LocalizedText Loc.View.Type}" Binding="{Binding IncidentKind}" Width="165"/>
+                        <DataGridTextColumn Header="{i18n:LocalizedText Loc.View.Provider}" Binding="{Binding ProviderName}" Width="175"/>
+                        <DataGridTextColumn Header="{i18n:LocalizedText Loc.View.EventId}" Binding="{Binding EventId}" Width="75"/>
+                        <DataGridTextColumn Header="{i18n:LocalizedText Loc.View.Confidence}" Binding="{i18n:LocalizedText Option, Path=Confidence}" Width="125"/>
+                        <DataGridTextColumn Header="{i18n:LocalizedText Loc.View.Summary}" Binding="{Binding Summary}" Width="*"/>
                     </DataGrid.Columns>
                 </DataGrid>
             </StackPanel>
@@ -54,31 +59,31 @@
                 <UniformGrid Columns="3" Margin="-4,0,0,8">
                     <Border Style="{StaticResource SubTileCard}" Margin="4">
                         <StackPanel>
-                            <TextBlock Text="CONFIDENCE" Style="{StaticResource KpiLabelText}"/>
-                            <TextBlock Text="{Binding SelectedIncident.Confidence}" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,4,0,0"/>
+                            <TextBlock Text="{DynamicResource Loc.View.ConfidenceLabel}" Style="{StaticResource KpiLabelText}"/>
+                            <TextBlock Text="{i18n:LocalizedText Option, Path=SelectedIncident.Confidence}" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,4,0,0"/>
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource SubTileCard}" Margin="4">
                         <StackPanel>
-                            <TextBlock Text="BUGCHECK CODE" Style="{StaticResource KpiLabelText}"/>
+                            <TextBlock Text="{DynamicResource Loc.View.BugcheckCode}" Style="{StaticResource KpiLabelText}"/>
                             <TextBlock Text="{Binding SelectedIncident.BugCheckCode, TargetNullValue='N/A'}" Style="{StaticResource MonoDataText}" FontSize="14" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,4,0,0"/>
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource SubTileCard}" Margin="4">
                         <StackPanel>
-                            <TextBlock Text="MINIDUMP" Style="{StaticResource KpiLabelText}"/>
-                            <TextBlock Text="{Binding SelectedIncident.MinidumpMetadata, TargetNullValue='None detected'}" Style="{StaticResource MonoDataText}" FontSize="12.5" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                            <TextBlock Text="{DynamicResource Loc.View.Minidump}" Style="{StaticResource KpiLabelText}"/>
+                            <TextBlock Text="{i18n:LocalizedText Caption, Path=SelectedIncident.MinidumpMetadata, NullKey=Caption.NoDump}" Style="{StaticResource MonoDataText}" FontSize="12.5" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,4,0,0" TextWrapping="Wrap"/>
                         </StackPanel>
                     </Border>
                 </UniformGrid>
 
-                <TextBlock Text="Confirmed Evidence" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,4,0,2"/>
+                <TextBlock Text="{DynamicResource Loc.View.ConfirmedEvidence}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,4,0,2"/>
                 <TextBlock Text="{Binding SelectedIncident.ConfirmedEvidence}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,1"/>
 
-                <TextBlock Text="Possible Contributing Factors" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,8,0,2"/>
+                <TextBlock Text="{DynamicResource Loc.View.PossibleContributingFactors}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,8,0,2"/>
                 <TextBlock Text="{Binding SelectedIncident.PossibleContributingFactors}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,1"/>
 
-                <TextBlock Text="Recommended Next Steps" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,8,0,2"/>
+                <TextBlock Text="{DynamicResource Loc.View.RecommendedNextSteps}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,8,0,2"/>
                 <TextBlock Text="{Binding SelectedIncident.RecommendedSteps}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,1"/>
             </StackPanel>
         </Border>
@@ -99,9 +104,9 @@
                             <DataGridTextColumn Header="CPU °C" Binding="{Binding CpuTempC, StringFormat='F1', TargetNullValue='N/A'}" Width="75"/>
                             <DataGridTextColumn Header="GPU °C" Binding="{Binding GpuTempC, StringFormat='F1', TargetNullValue='N/A'}" Width="75"/>
                             <DataGridTextColumn Header="RAM %" Binding="{Binding RamUsedPct, StringFormat='F1', TargetNullValue='N/A'}" Width="70"/>
-                            <DataGridTextColumn Header="Max Disk °C" Binding="{Binding MaxDriveTempC, StringFormat='F1', TargetNullValue='N/A'}" Width="90"/>
-                            <DataGridTextColumn Header="Throttle" Binding="{Binding ThermalThrottling}" Width="75"/>
-                            <DataGridTextColumn Header="Workload" Binding="{Binding ActiveWorkload, TargetNullValue='Idle'}" Width="*"/>
+                            <DataGridTextColumn Header="{i18n:LocalizedText Loc.View.MaxDiskC}" Binding="{Binding MaxDriveTempC, StringFormat='F1', TargetNullValue='N/A'}" Width="90"/>
+                            <DataGridTextColumn Header="{i18n:LocalizedText Loc.View.Throttle}" Binding="{Binding ThermalThrottling}" Width="75"/>
+                            <DataGridTextColumn Header="{i18n:LocalizedText Loc.View.Workload}" Binding="{Binding ActiveWorkload, TargetNullValue='Idle'}" Width="*"/>
                         </DataGrid.Columns>
                     </DataGrid>
                 </StackPanel>

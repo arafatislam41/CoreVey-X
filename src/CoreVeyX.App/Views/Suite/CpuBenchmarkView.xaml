@@ -5,10 +5,10 @@
     <suite:DiagnosticToolShellControl>
         <suite:DiagnosticToolShellControl.EssentialParameters>
             <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
-                <CheckBox Content="Single-Core Suite" IsChecked="{Binding RunSingleCore}" Margin="0,0,18,4"/>
-                <CheckBox Content="Multi-Core Suite" IsChecked="{Binding RunMultiCore}" Margin="0,0,18,4"/>
+                <CheckBox Content="{DynamicResource Loc.View.SingleCoreSuite}" IsChecked="{Binding RunSingleCore}" Margin="0,0,18,4"/>
+                <CheckBox Content="{DynamicResource Loc.View.MultiCoreSuite}" IsChecked="{Binding RunMultiCore}" Margin="0,0,18,4"/>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,18,4">
-                    <TextBlock Text="Threads:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <TextBlock Text="{DynamicResource Loc.View.Threads}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                     <Slider Minimum="1" Maximum="{Binding MaxThreads}" Value="{Binding ThreadCount}" Width="110" TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center"/>
                     <TextBlock Text="{Binding ThreadCount}" Style="{StaticResource MonoDataText}" FontWeight="SemiBold" Margin="8,0,0,0" VerticalAlignment="Center"/>
                 </StackPanel>
@@ -17,10 +17,10 @@
         <suite:DiagnosticToolShellControl.AdvancedParameters>
             <WrapPanel Orientation="Horizontal">
                 <CheckBox Content="SIMD (AVX2/FMA/SSE2)" IsChecked="{Binding IncludeSimd}" Margin="0,0,18,6"/>
-                <CheckBox Content="Lossless Compression" IsChecked="{Binding IncludeCompression}" Margin="0,0,18,6"/>
-                <CheckBox Content="SHA-256 &amp; AES-GCM Crypto" IsChecked="{Binding IncludeCryptography}" Margin="0,0,18,6"/>
+                <CheckBox Content="{DynamicResource Loc.View.LosslessCompression}" IsChecked="{Binding IncludeCompression}" Margin="0,0,18,6"/>
+                <CheckBox Content="{DynamicResource Loc.View.Sha256AesGcmCrypto}" IsChecked="{Binding IncludeCryptography}" Margin="0,0,18,6"/>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,6">
-                    <TextBlock Text="Stage Duration (s):" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <TextBlock Text="{DynamicResource Loc.View.StageDurationS}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                     <Slider Minimum="1" Maximum="10" Value="{Binding StageDurationSeconds}" Width="90" TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center"/>
                     <TextBlock Text="{Binding StageDurationSeconds, StringFormat={}{0}s}" Style="{StaticResource MonoDataText}" Margin="8,0,0,0" VerticalAlignment="Center"/>
                 </StackPanel>

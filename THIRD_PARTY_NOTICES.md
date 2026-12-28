@@ -20,6 +20,7 @@ Each package includes `ThirdParty/inventory.json` with resolved NuGet versions, 
 | **System.Management** | `10.0.16` | MIT | Microsoft | Windows management queries |
 | **System.IO.Ports** | `10.0.3` | MIT | Microsoft | Serial port support |
 | **LibreHardwareMonitorLib** | `0.9.6` | MPL-2.0 | LibreHardwareMonitor Contributors | Hardware sensor telemetry (NuGet package, unmodified) |
+| **[Hind Siliguri](https://github.com/google/fonts/tree/main/ofl/hindsiliguri)** | Regular, SemiBold, Bold | SIL OFL 1.1 | Copyright © 2015 Indian Type Foundry | Embedded Bengali fonts. License in `Assets/Fonts/OFL.txt` |
 | **BlackSharp.Core** | `1.0.7` | MPL-2.0 | BlackSharp.Core | Shared hardware library utilities |
 | **DiskInfoToolkit** | `1.1.2` | MPL-2.0 | DiskInfoToolkit | Storage device information |
 | **HidSharp** | `2.6.4` | Apache-2.0 | James F. Bellinger | HID device access |

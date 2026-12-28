@@ -78,7 +78,7 @@ function Write-DistributionNotices($Stage, $Root, $Libraries, $Version, $ReviewD
     $inventory = Join-Path $directory 'inventory.json'
     ConvertTo-Json -InputObject @($records) -Depth 6 | Set-Content -LiteralPath $inventory -Encoding utf8NoBOM
     Assert-InventoryPairs $expected @((Get-Content -LiteralPath $inventory -Raw | ConvertFrom-Json).identity)
-    foreach ($file in 'tools\smartmontools\COPYING.txt','tools\smartmontools\SOURCE_OFFER.txt','tools\7zip\LICENSE.txt',
+    foreach ($file in 'Assets\Fonts\OFL.txt','tools\smartmontools\COPYING.txt','tools\smartmontools\SOURCE_OFFER.txt','tools\7zip\LICENSE.txt',
                       'tools\smartmontools\smartctl.exe','tools\7zip\7zr.exe','Data\SdiIndexes\index_manifest.json','Data\SdiIndexes\SDI_Update.torrent') {
         if (!(Test-Path -LiteralPath (Join-Path $Stage $file) -PathType Leaf)) { throw "Missing distribution evidence $file" }
     }
@@ -91,7 +91,7 @@ function Write-DistributionNotices($Stage, $Root, $Libraries, $Version, $ReviewD
     $evidence = Join-Path $directory 'review-inputs.sha256'
     $inputs = foreach ($file in Get-ChildItem -LiteralPath $Stage -File -Recurse | Sort-Object FullName) {
         $rel = [IO.Path]::GetRelativePath($Stage,$file.FullName).Replace('\','/')
-        if ($file.FullName -ne $evidence -and $rel -match '^(ThirdParty/|tools/|Data/SdiIndexes/|THIRD_PARTY_)') {
+        if ($file.FullName -ne $evidence -and $rel -match '^(Assets/Fonts/|ThirdParty/|tools/|Data/SdiIndexes/|THIRD_PARTY_)') {
             "$( (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash )  $rel"
         }
     }

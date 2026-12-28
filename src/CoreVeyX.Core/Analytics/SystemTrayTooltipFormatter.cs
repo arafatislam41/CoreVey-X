@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using CoreVeyX.Core.Models;
+using CoreVeyX.Core.Localization;
 
 namespace CoreVeyX.Core.Analytics;
 
@@ -16,10 +17,12 @@ public static class SystemTrayTooltipFormatter
         HardwareSnapshot? snapshot,
         TemperatureUnit unit = TemperatureUnit.Celsius,
         bool isMonitoringPaused = false,
-        bool isWorkloadActive = false)
+        bool isWorkloadActive = false,
+        string languageCode = LocalizationCatalog.EnglishCode)
     {
+        string T(string key) => LocalizationCatalog.Get(key, languageCode);
         if (snapshot is null)
-            return ClampWin32($"{AppIdentity.ProductName}\nWaiting for telemetry...");
+            return ClampWin32($"{AppIdentity.ProductName}\n{T("Tray.LiveWaiting")}");
 
         string cpuTemp = FormatTempCompact(snapshot.Cpu.PackageTemperatureC, unit);
         string cpuLoad = snapshot.Cpu.TotalLoadPercent.HasValue
@@ -34,11 +37,11 @@ public static class SystemTrayTooltipFormatter
             ? $"{snapshot.Ram.UsagePercent:F0}% ({snapshot.Ram.UsedPhysicalGb:F1}/{snapshot.Ram.TotalPhysicalGb:F0}GB)"
             : "N/A";
 
-        string storageText = FormatStorageSummary(snapshot.StorageDrives);
+        string storageText = FormatStorageSummary(snapshot.StorageDrives, languageCode);
 
         string header = isWorkloadActive
-            ? $"{AppIdentity.ProductName} [Active Test]"
-            : (isMonitoringPaused ? $"{AppIdentity.ProductName} [Paused]" : AppIdentity.ProductName);
+            ? $"{AppIdentity.ProductName} [{T("Tray.LiveActive")}]"
+            : (isMonitoringPaused ? $"{AppIdentity.ProductName} [{T("Tray.LivePaused")}]" : AppIdentity.ProductName);
 
         var sb = new StringBuilder(128);
         sb.Append(header).Append('\n');
@@ -100,10 +103,12 @@ public static class SystemTrayTooltipFormatter
         TemperatureUnit unit = TemperatureUnit.Celsius,
         bool isMonitoringPaused = false,
         bool isWorkloadActive = false,
-        string? activeWorkloadName = null)
+        string? activeWorkloadName = null,
+        string languageCode = LocalizationCatalog.EnglishCode)
     {
+        string T(string key) => LocalizationCatalog.Get(key, languageCode);
         if (snapshot is null)
-            return "Telemetry is still initializing.";
+            return T("Tray.Initializing");
 
         string cpuTemp = FormatTempCompact(snapshot.Cpu.PackageTemperatureC, unit);
         string cpuLoad = snapshot.Cpu.TotalLoadPercent.HasValue
@@ -111,7 +116,7 @@ public static class SystemTrayTooltipFormatter
             : "N/A";
 
         var primaryGpu = SelectPrimaryGpu(snapshot.Gpus);
-        string gpuName = primaryGpu?.Name ?? "No GPU detected";
+        string gpuName = primaryGpu?.Name ?? T("Tray.NoGpu");
         string gpuTemp = primaryGpu is not null ? FormatTempCompact(primaryGpu.TemperatureC, unit) : "N/A";
         string gpuLoad = primaryGpu?.CoreLoadPercent is double gl ? $"{gl:F1}%" : "N/A";
 
@@ -119,28 +124,31 @@ public static class SystemTrayTooltipFormatter
             ? $"{snapshot.Ram.UsedPhysicalGb:F1} / {snapshot.Ram.TotalPhysicalGb:F1} GB ({snapshot.Ram.UsagePercent:F1}%)"
             : "N/A";
 
-        string storageText = FormatStorageSummary(snapshot.StorageDrives);
+        string storageText = FormatStorageSummary(snapshot.StorageDrives, languageCode);
         string modeText = snapshot.ActiveAccessMode == HardwareAccessMode.Advanced
-            ? "Advanced Mode"
-            : "Standard Mode";
+            ? T("Tray.Advanced")
+            : T("View.StandardMode");
 
         var sb = new StringBuilder(320);
-        sb.AppendLine($"Mode: {modeText}" + (isMonitoringPaused ? " (Monitoring Paused)" : ""));
+        sb.AppendLine($"{T("Tray.AccessMode")}: {modeText}" + (isMonitoringPaused ? $" ({T("Tray.PausedLabel")})" : ""));
         if (isWorkloadActive)
-            sb.AppendLine($"Active Diagnostic: {activeWorkloadName ?? "Running"}");
+            sb.AppendLine($"{T("Tray.ActiveTest")}: {activeWorkloadName ?? T("Tray.TestRunning")}");
         sb.AppendLine($"CPU: {snapshot.Cpu.Name}");
-        sb.AppendLine($"  Temp: {cpuTemp} · Load: {cpuLoad}");
+        sb.AppendLine(string.Format(T("Tray.TempLoad"), cpuTemp, cpuLoad));
         sb.AppendLine($"GPU: {gpuName}");
-        sb.AppendLine($"  Temp: {gpuTemp} · Load: {gpuLoad}");
+        sb.AppendLine(string.Format(T("Tray.TempLoad"), gpuTemp, gpuLoad));
         sb.AppendLine($"RAM: {ramText}");
-        sb.Append($"Storage: {storageText}");
+        sb.Append($"{T("Tray.StorageLabel")}: {storageText}");
         return sb.ToString();
     }
 
-    public static string FormatStorageSummary(IReadOnlyList<StorageDriveInfo>? drives)
+    public static string FormatStorageSummary(IReadOnlyList<StorageDriveInfo>? drives,
+        string languageCode = LocalizationCatalog.EnglishCode)
     {
+        string T(string key) => LocalizationCatalog.Get(key, languageCode);
+        var disk = T("Tray.DiskLabel");
         if (drives is null || drives.Count == 0)
-            return "Disk: N/A";
+            return $"{disk}: N/A";
 
         int critical = 0;
         int warning = 0;
@@ -162,12 +170,12 @@ public static class SystemTrayTooltipFormatter
         }
 
         if (critical > 0)
-            return $"Disk: {critical} Critical/{drives.Count}";
+            return $"{disk}: {critical} {T("Dashboard.Critical")}/{drives.Count}";
         if (warning > 0)
-            return $"Disk: {warning} Warn/{drives.Count}";
+            return $"{disk}: {warning} {T("Tray.DiskWarn")}/{drives.Count}";
         if (healthy == drives.Count)
-            return $"Disk: {healthy} OK";
-        return $"Disk: {healthy}/{drives.Count} OK";
+            return $"{disk}: {healthy} {T("Tray.DiskOK")}";
+        return $"{disk}: {healthy}/{drives.Count} {T("Tray.DiskOK")}";
     }
 
     private static GpuMetrics? SelectPrimaryGpu(IReadOnlyList<GpuMetrics>? gpus)

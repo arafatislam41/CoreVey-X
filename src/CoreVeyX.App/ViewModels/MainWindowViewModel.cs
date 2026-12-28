@@ -25,6 +25,7 @@ public sealed partial class NavigationNode : ObservableObject
 
     public bool IsCategory => Target is null;
     public bool IsLeaf => Target is not null;
+    public bool IsChild => Parent is not null;
 
     [ObservableProperty] private string _label;
     [ObservableProperty] private bool _isSelected;
@@ -101,6 +102,54 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
 
     public ObservableCollection<NavigationNode> NavigationTree { get; } = [];
     public IReadOnlyList<NavigationNode> AllLeafPages => _allLeafPages;
+    [ObservableProperty] private string _navigationQuery = "";
+    public bool HasSearchText => NavigationQuery.Length != 0;
+    public bool IsSearching => !string.IsNullOrWhiteSpace(NavigationQuery);
+    public IReadOnlyList<NavigationNode> VisibleNavigation { get; private set; } = [];
+    public bool NoNavigationResults => IsSearching && VisibleNavigation.Count == 0;
+
+    partial void OnNavigationQueryChanged(string value)
+    {
+        // Reuse the real nodes. Searching never expands groups or writes settings.
+        VisibleNavigation = IsSearching ? FindPages(_allLeafPages, value) : NavigationTree;
+        OnPropertyChanged(nameof(HasSearchText));
+        OnPropertyChanged(nameof(IsSearching));
+        OnPropertyChanged(nameof(VisibleNavigation));
+        OnPropertyChanged(nameof(NoNavigationResults));
+    }
+
+    internal static NavigationNode[] FindPages(IEnumerable<NavigationNode> pages, string query)
+    {
+        var normalized = query.Trim().Normalize();
+        // Split punctuation without stripping Bengali vowel signs, viramas or joiners.
+        var terms = new string(normalized.Select(c => char.IsPunctuation(c) ? ' ' : c).ToArray())
+            .Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        if (terms.Length == 0) return [];
+        return pages.Select(page =>
+        {
+            var aliases = page.Key switch
+            {
+                "cpu" => "processor প্রসেসর",
+                "gpu" => "graphics গ্রাফিক্স",
+                "ram" => "র‍্যাম র‌্যাম র্যাম রাম",
+                "hdd" => "hard disk harddisk health হার্ড ডিস্ক হার্ডডিস্ক স্বাস্থ্য",
+                "ssd" => "solid state disk health ডিস্ক স্বাস্থ্য",
+                "storage-history" => "disk health history ডিস্ক স্বাস্থ্য",
+                "throttling" => "temperature throttle তাপমাত্রা",
+                "thermal" => "temperature fan তাপমাত্রা ফ্যান",
+                "driver-manager" => "drivers ড্রাইভার",
+                _ => ""
+            };
+            string Names(string key) => $"{LocalizationCatalog.Get(key, "en")} {LocalizationCatalog.Get(key, "bn")}";
+            var labels = $"{page.Key.Replace('-', ' ')} {page.Label} {Names(page.LabelKey)} {aliases}".Normalize();
+            var category = page.Parent is null ? "" : Names(page.Parent.LabelKey).Normalize();
+            bool Matches(string term) => labels.Contains(term, StringComparison.OrdinalIgnoreCase);
+            int rank = page.Key.Equals(normalized, StringComparison.OrdinalIgnoreCase) ? -1 :
+                terms.All(Matches) ? 0 :
+                terms.All(t => Matches(t) || category.Contains(t, StringComparison.OrdinalIgnoreCase)) ? 1 : 2;
+            return (page, rank);
+        }).Where(hit => hit.rank < 2).OrderBy(hit => hit.rank).Select(hit => hit.page).ToArray();
+    }
 
     public MainWindowViewModel(
         TelemetryCoordinator coordinator,
@@ -175,7 +224,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         hardwareCat.AddChild("topology", "Nav.Topology", "\uE839", topologyVm, _localization);
         NavigationTree.Add(hardwareCat);
 
-        var storageCat = new NavigationNode("storage", "Nav.Cat.Storage", "\uEDA2", _localization, isExpanded: true);
+        var storageCat = new NavigationNode("storage", "Nav.Cat.Storage", "\uEDA2", _localization);
         storageCat.AddChild("ssd", "Nav.Ssd", "\uEDA2", ssdVm, _localization);
         storageCat.AddChild("hdd", "Nav.Hdd", "\uE7F1", hddVm, _localization);
         if (storageHistoryVm is not null)
@@ -230,6 +279,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
                 _allLeafPages.AddRange(root.Children);
         }
 
+        VisibleNavigation = NavigationTree;
         _currentModule = dashboardVm;
         overviewNode.IsSelected = true;
 
@@ -322,7 +372,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     {
         var set = expandedKeys is not null
             ? new HashSet<string>(expandedKeys, StringComparer.OrdinalIgnoreCase)
-            : new HashSet<string>(["hardware", "storage"], StringComparer.OrdinalIgnoreCase);
+            : new HashSet<string>(["hardware"], StringComparer.OrdinalIgnoreCase);
 
         foreach (var node in NavigationTree.Where(n => n.IsCategory))
             node.IsExpanded = set.Contains(node.Key);
@@ -405,6 +455,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         }
 
         if (item.Target is null) return;
+        NavigationQuery = "";
 
         foreach (var leaf in _allLeafPages)
             leaf.IsSelected = leaf == item;

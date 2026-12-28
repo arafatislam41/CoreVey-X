@@ -1,5 +1,6 @@
 <Window x:Class="CoreVeyX.App.Views.SanitizedErrorDialogWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        FontFamily="{DynamicResource UiFont}"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="{DynamicResource Loc.ErrorDialog.Title}"
         Width="520" SizeToContent="Height" MaxHeight="520"
@@ -12,7 +13,9 @@
             <TextBlock x:Name="HeadlineText" FontSize="15" FontWeight="SemiBold"
                        Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap"/>
             <TextBlock x:Name="SummaryText" FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}"
-                       TextWrapping="Wrap" Margin="0,6,0,12"/>
+                       TextWrapping="Wrap" Margin="0,6,0,0"/>
+            <TextBlock Text="{DynamicResource Loc.ErrorDialog.Redacted}" FontSize="12.5"
+                       Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,0,0,12"/>
 
             <Expander Header="{DynamicResource Loc.ErrorDialog.DetailsHeader}" IsExpanded="False"
                       Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,14">

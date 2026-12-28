@@ -115,6 +115,7 @@ public sealed partial class BenchmarkViewModel : ModuleViewModelBase
         {
             OnPropertyChanged(nameof(Title));
             OnPropertyChanged(nameof(Subtitle));
+            OnPropertyChanged(nameof(LocalizedSafetyWarning));
         };
         RefreshDrivesAndEngine();
     }
@@ -245,12 +246,31 @@ public sealed partial class BenchmarkViewModel : ModuleViewModelBase
         EvaluateTargetDriveSafety();
     }
 
+    public string LocalizedSafetyWarning
+    {
+        get
+        {
+            if (_localization.CurrentLanguageCode == "bn" &&
+                _currentSafety is { IsSafeToBenchmark: false, MatchedPhysicalDrive: not null } blocked &&
+                blocked.EvaluatedHealth is HealthState.Critical or HealthState.Warning &&
+                SafetyWarningBanner == blocked.SummaryMessage)
+            {
+                string title = string.Format(_localization.Get("Format.UnsafeDrive"),
+                    _localization.Get("Dashboard." + blocked.EvaluatedHealth), blocked.TargetDriveLabel);
+                return $"{title} ({string.Join("; ", blocked.FaultIndicators)})";
+            }
+
+            return LocalizedTextExtension.SafetyCaption(SafetyWarningBanner, _localization.CurrentLanguageCode);
+        }
+    }
+
     private void EvaluateTargetDriveSafety()
     {
         _currentSafety = Core.Analytics.DriveBenchmarkSafetyPolicy.Evaluate(
             SelectedDriveRoot, _coordinator.LatestSnapshot.StorageDrives);
         IsTargetDriveBlocked = !_currentSafety.IsSafeToBenchmark;
         SafetyWarningBanner = IsTargetDriveBlocked ? _currentSafety.SummaryMessage : string.Empty;
+        OnPropertyChanged(nameof(LocalizedSafetyWarning));
         UpdateCanStart();
     }
 

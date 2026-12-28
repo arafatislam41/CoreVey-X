@@ -1,5 +1,6 @@
 <UserControl x:Class="CoreVeyX.App.Views.Suite.HardwareTopologyView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:i18n="clr-namespace:CoreVeyX.App.Services"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:diag="clr-namespace:CoreVeyX.Core.Diagnostics;assembly=CoreVeyX.Core">
     <StackPanel>
@@ -12,38 +13,38 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <StackPanel Grid.Column="0" Margin="0,0,12,0">
-                        <TextBlock Text="{Binding Title}" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                        <TextBlock Text="{i18n:LocalizedText PageTitle, Path=ModuleKey}" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
                         <TextBlock Text="{Binding CpuName}" Style="{StaticResource MutedCaptionText}" Margin="0,2,0,0"/>
                     </StackPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button Content="Refresh Topology" Style="{StaticResource SubtleButton}" Command="{Binding RefreshTopologyCommand}" Margin="0,0,8,0"/>
-                        <Button Content="Export JSON" Style="{StaticResource SubtleButton}" Command="{Binding ExportJsonCommand}"/>
+                        <Button Content="{DynamicResource Loc.View.RefreshTopology}" Style="{StaticResource SubtleButton}" Command="{Binding RefreshTopologyCommand}" Margin="0,0,8,0"/>
+                        <Button Content="{DynamicResource Loc.View.ExportJson}" Style="{StaticResource SubtleButton}" Command="{Binding ExportJsonCommand}"/>
                     </StackPanel>
                 </Grid>
 
                 <UniformGrid Columns="4" Margin="-4,0">
                     <Border Style="{StaticResource SubTileCard}" Margin="4">
                         <StackPanel>
-                            <TextBlock Text="CPU CORE TOPOLOGY" Style="{StaticResource KpiLabelText}"/>
+                            <TextBlock Text="{DynamicResource Loc.View.CpuCoreTopology}" Style="{StaticResource KpiLabelText}"/>
                             <TextBlock Text="{Binding CoreTopologySummary}" Style="{StaticResource MonoDataText}" FontSize="12.5" FontWeight="SemiBold" Margin="0,3,0,2" TextWrapping="Wrap"/>
                             <TextBlock Text="{Binding NumaAndGroupsSummary}" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource SubTileCard}" Margin="4">
                         <StackPanel>
-                            <TextBlock Text="CACHE HIERARCHY" Style="{StaticResource KpiLabelText}"/>
+                            <TextBlock Text="{DynamicResource Loc.View.CacheHierarchy}" Style="{StaticResource KpiLabelText}"/>
                             <TextBlock Text="{Binding CacheSummary}" Style="{StaticResource MonoDataText}" FontSize="11.5" Margin="0,3,0,0" TextWrapping="Wrap"/>
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource SubTileCard}" Margin="4">
                         <StackPanel>
-                            <TextBlock Text="MEMORY &amp; ECC" Style="{StaticResource KpiLabelText}"/>
+                            <TextBlock Text="{DynamicResource Loc.View.MemoryEcc}" Style="{StaticResource KpiLabelText}"/>
                             <TextBlock Text="{Binding MemorySummary}" Style="{StaticResource MonoDataText}" FontSize="11.5" Margin="0,3,0,0" TextWrapping="Wrap"/>
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource SubTileCard}" Margin="4">
                         <StackPanel>
-                            <TextBlock Text="PCIE &amp; USB FABRIC" Style="{StaticResource KpiLabelText}"/>
+                            <TextBlock Text="{DynamicResource Loc.View.PcieUsbFabric}" Style="{StaticResource KpiLabelText}"/>
                             <TextBlock Text="{Binding IoDeviceCounts}" Style="{StaticResource MonoDataText}" FontSize="12.5" FontWeight="SemiBold" Margin="0,3,0,2" TextWrapping="Wrap"/>
                             <TextBlock Text="{Binding ExportStatus}" FontSize="10" Foreground="{DynamicResource AccentPrimaryBrush}" TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
@@ -55,7 +56,7 @@
         <!-- LEVEL 2 & 3 INTERNAL TABS -->
         <Border Style="{StaticResource PulseCard}" Padding="14,10,14,14">
             <TabControl SelectedIndex="{Binding SelectedTabIndex, Mode=TwoWay}">
-                <TabItem Header="Interactive Hardware Tree">
+                <TabItem Header="{DynamicResource Loc.View.InteractiveHardwareTree}">
                     <Grid MinHeight="380" MaxHeight="520">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="1.15*"/>
@@ -94,19 +95,19 @@
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Grid.Column="0">
-                                        <TextBlock Text="{Binding SelectedNodeTitle}" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap"/>
+                                        <TextBlock Text="{i18n:LocalizedText Caption, Path=SelectedNodeTitle}" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap"/>
                                         <TextBlock Text="{Binding SelectedNodeCategory}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"/>
                                     </StackPanel>
-                                    <Button Grid.Column="1" Content="Copy" Style="{StaticResource SubtleButton}" Command="{Binding CopySelectedDetailsCommand}" VerticalAlignment="Top"/>
+                                    <Button Grid.Column="1" Content="{DynamicResource Loc.View.Copy}" Style="{StaticResource SubtleButton}" Command="{Binding CopySelectedDetailsCommand}" VerticalAlignment="Top"/>
                                 </Grid>
                                 <DataGrid ItemsSource="{Binding SelectedProperties}" RowHeight="NaN" MinRowHeight="30">
                                     <DataGrid.Columns>
-                                        <DataGridTextColumn Header="Property" Binding="{Binding Property}" Width="160">
+                                        <DataGridTextColumn Header="{i18n:LocalizedText Loc.View.Property}" Binding="{i18n:LocalizedText Caption, Path=Property}" Width="160">
                                             <DataGridTextColumn.ElementStyle>
                                                 <Style TargetType="TextBlock"><Setter Property="FontWeight" Value="SemiBold"/></Style>
                                             </DataGridTextColumn.ElementStyle>
                                         </DataGridTextColumn>
-                                        <DataGridTextColumn Header="Value" Binding="{Binding Value}" Width="*">
+                                        <DataGridTextColumn Header="{i18n:LocalizedText Loc.View.Value}" Binding="{Binding Value}" Width="*">
                                             <DataGridTextColumn.ElementStyle>
                                                 <Style TargetType="TextBlock">
                                                     <Setter Property="FontFamily" Value="{StaticResource MonoFont}"/>
@@ -121,17 +122,17 @@
                     </Grid>
                 </TabItem>
 
-                <TabItem Header="Instruction Sets &amp; Technical Source">
+                <TabItem Header="{DynamicResource Loc.View.InstructionSetsTechnicalSource}">
                     <StackPanel>
                         <Border Style="{StaticResource SubTileCard}" Margin="0,0,0,10">
                             <StackPanel>
-                                <TextBlock Text="SUPPORTED CPU INSTRUCTION SETS (RUNTIME DETECTED)" Style="{StaticResource KpiLabelText}"/>
+                                <TextBlock Text="{DynamicResource Loc.View.SupportedCpuInstructionSetsRuntimeDetected}" Style="{StaticResource KpiLabelText}"/>
                                 <TextBlock Text="{Binding InstructionSetsDisplay}" Style="{StaticResource MonoDataText}" FontSize="12.5" TextWrapping="Wrap" Margin="0,5,0,0"/>
                             </StackPanel>
                         </Border>
                         <Border Style="{StaticResource SubTileCard}">
                             <StackPanel>
-                                <TextBlock Text="UPSTREAM ATTRIBUTION &amp; DISCOVERY METHODOLOGY" Style="{StaticResource KpiLabelText}"/>
+                                <TextBlock Text="{DynamicResource Loc.View.UpstreamAttributionDiscoveryMethodology}" Style="{StaticResource KpiLabelText}"/>
                                 <TextBlock Text="{Binding UpstreamAttribution}" Style="{StaticResource MutedCaptionText}" Margin="0,5,0,0"/>
                             </StackPanel>
                         </Border>

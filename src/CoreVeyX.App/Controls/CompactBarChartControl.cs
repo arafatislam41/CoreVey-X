@@ -1,4 +1,5 @@
 using System.Globalization;
+using CoreVeyX.App.Services;
 using System.Windows;
 using System.Windows.Media;
 
@@ -35,13 +36,23 @@ public sealed class CompactBarChartControl : FrameworkElement
     public string EmptyMessage { get => (string)GetValue(EmptyMessageProperty); set => SetValue(EmptyMessageProperty, value); }
     public double RowHeight { get => (double)GetValue(RowHeightProperty); set => SetValue(RowHeightProperty, value); }
 
-    private static readonly Typeface LabelTypeface = new(new FontFamily("Segoe UI Variable Text, Segoe UI, Nirmala UI"), FontStyles.Normal, FontWeights.Medium, FontStretches.Normal);
-    private static readonly Typeface ValueTypeface = new(new FontFamily("Cascadia Mono, Consolas"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
+    private static readonly FontFamily UiTypeface = Application.Current?.TryFindResource("UiFont") as FontFamily
+        ?? new FontFamily("Segoe UI, Nirmala UI");
+    private static readonly FontFamily MonoTypeface = Application.Current?.TryFindResource("MonoFont") as FontFamily
+        ?? new FontFamily("Consolas, Nirmala UI");
+    private static readonly Typeface LabelTypeface = new(UiTypeface, FontStyles.Normal, FontWeights.Medium, FontStretches.Normal);
+    private static readonly Typeface ValueTypeface = new(MonoTypeface, FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
     private static readonly Dictionary<Color, SolidColorBrush> BrushCache = new();
     private static readonly SolidColorBrush FallbackTrackBrush = CreateFrozen(Color.FromRgb(34, 48, 71));
 
+    private static readonly DependencyProperty CaptionLanguageProperty =
+        DependencyProperty.Register("CaptionLanguage", typeof(string), typeof(CompactBarChartControl),
+            new FrameworkPropertyMetadata("en", FrameworkPropertyMetadataOptions.AffectsRender));
+
     public CompactBarChartControl()
     {
+        SetBinding(CaptionLanguageProperty, new System.Windows.Data.Binding(nameof(UiLanguage.Code))
+            { Source = UiLanguage.Current });
         ClipToBounds = true;
         IsVisibleChanged += (_, e) =>
         {
@@ -108,7 +119,7 @@ public sealed class CompactBarChartControl : FrameworkElement
             double yTop = i * rowH + 3;
             double centerY = yTop + (rowH - 6) / 2.0;
 
-            var lblFt = new FormattedText(item.Label, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, LabelTypeface, 11.5, textPrimary, dpi)
+            var lblFt = new FormattedText(LocalizedTextExtension.Caption(item.Label, (string)GetValue(CaptionLanguageProperty)), CultureInfo.InvariantCulture, FlowDirection.LeftToRight, LabelTypeface, 11.5, textPrimary, dpi)
             {
                 MaxTextWidth = labelColW,
                 MaxLineCount = 1,

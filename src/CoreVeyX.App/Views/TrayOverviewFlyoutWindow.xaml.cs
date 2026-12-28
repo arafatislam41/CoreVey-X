@@ -30,12 +30,12 @@ public partial class TrayOverviewFlyoutWindow : Window
         string? activeWorkloadName,
         string? criticalAlertSummary = null)
     {
-        ModeBadgeText.Text = snapshot?.ActiveAccessMode == HardwareAccessMode.Advanced
-            ? "Advanced Mode"
-            : "Standard Mode";
+        ModeBadgeText.SetResourceReference(System.Windows.Controls.TextBlock.TextProperty,
+            snapshot?.ActiveAccessMode == HardwareAccessMode.Advanced
+                ? "Loc.Tray.Advanced" : "Loc.View.StandardMode");
 
         SummaryText.Text = SystemTrayTooltipFormatter.FormatQuickHardwareOverview(
-            snapshot, unit, isPaused, isWorkloadActive, activeWorkloadName);
+            snapshot, unit, isPaused, isWorkloadActive, activeWorkloadName, Services.UiLanguage.Current.Code);
 
         if (!string.IsNullOrWhiteSpace(criticalAlertSummary))
         {

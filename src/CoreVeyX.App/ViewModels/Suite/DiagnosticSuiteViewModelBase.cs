@@ -64,7 +64,11 @@ public abstract partial class DiagnosticSuiteViewModelBase : ModuleViewModelBase
     [ObservableProperty] private string _lastRunHardwareSummary = "—";
     [ObservableProperty] private string _lastRunParametersSummary = "—";
     [ObservableProperty] private string _lastRunNotes = string.Empty;
-    [ObservableProperty] private string _engineDisplay = string.Empty;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(EngineLabel))]
+    private string _engineDisplay = string.Empty;
+    public object EngineLabel => EngineDisplay == DefaultEngineDescription
+        ? new UiMessage("Engine." + ModuleKey, AppIdentity.Version)
+        : EngineDisplay;
     [ObservableProperty] private string _upstreamAttributionDisplay = string.Empty;
     [ObservableProperty] private string _exportFeedback = string.Empty;
     [ObservableProperty] private bool _isAdvancedExpanded;
