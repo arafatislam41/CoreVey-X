@@ -12,7 +12,7 @@ using Xunit;
 
 namespace CoreVeyX.Tests;
 
-public sealed class PhaseThreeReviewTests : SyntheticDriverFixture
+public sealed partial class PhaseThreeReviewTests : SyntheticDriverFixture
 {
     private static byte[] Binary() => V140DriverManagerTests.BuildSyntheticSdwBinary(
         SdiBinaryIndexReader.SupportedVersion206, "LAN", "net.inf", "Vendor", "net.cat", "Example LAN",

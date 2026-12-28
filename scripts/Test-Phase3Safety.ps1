@@ -43,7 +43,7 @@ try {
     $cases = @($trx.TestRun.Results.UnitTestResult)
     if (!$cases.Count -or $cases.Where({ $_.outcome -ne 'Passed' }).Count -or
         ($cases.testName | Sort-Object -Unique).Count -ne $cases.Count) { throw 'Missing, duplicate or non-passing driver cases' }
-    $required = @{ R01=3; R02=2; R03=10; R04=3; R05=1; R06=6; R07=6 }
+    $required = @{ R01=3; R02=2; R03=10; R04=3; R05=1; R06=6; R07=6; R08=7; R09=5; R10=2 }
     foreach ($id in $required.Keys) {
         if ($cases.Where({ $_.testName -like "CoreVeyX.Tests.PhaseThreeReviewTests.$($id)_*" }).Count -lt $required[$id]) {
             throw "Incomplete Phase 3 review cases for $id"

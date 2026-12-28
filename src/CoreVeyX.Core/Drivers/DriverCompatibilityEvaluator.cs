@@ -184,19 +184,17 @@ public static partial class DriverCompatibilityEvaluator
     /// </summary>
     public static bool IsBlockedByOemSpecificityGuard(InstalledDriverDevice device, DriverIndexEntry candidate, DriverMatchTier matchTier)
     {
-        if (!device.HasDriverInstalled || device.IsInboxMicrosoftDriver)
+        if (!device.HasDriverInstalled || device.IsInboxMicrosoftDriver || !HasNamedProvider(device.DriverProvider))
             return false;
 
-        bool installedLooksOem = !string.IsNullOrWhiteSpace(device.DriverProvider)
-            && !device.DriverProvider.Equals("Microsoft", StringComparison.OrdinalIgnoreCase)
-            && device.HardwareIds.Any(h => h.Contains("SUBSYS_", StringComparison.OrdinalIgnoreCase));
+        // Use the same provider identity as the equal-rank comparison in DriverMatchingService.
+        string installed = device.DriverProvider!.Trim();
+        if (installed.Equals("Microsoft", StringComparison.OrdinalIgnoreCase) ||
+            !device.HardwareIds.Any(h => h.Contains("SUBSYS_", StringComparison.OrdinalIgnoreCase)))
+            return false;
 
-        // If the installed driver is vendor/OEM-specific and the candidate is only a generic Compatible ID match -> block auto-recommend
-        if (installedLooksOem && (matchTier < DriverMatchTier.HardwareIdSubsystem ||
-            !string.Equals(device.DriverProvider, candidate.Provider, StringComparison.OrdinalIgnoreCase)))
-            return true;
-
-        return false;
+        return matchTier < DriverMatchTier.HardwareIdSubsystem ||
+            !string.Equals(installed, candidate.Provider?.Trim(), StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>

@@ -545,6 +545,47 @@ public sealed partial class DriverManagerViewModel : ModuleViewModelBase
     [RelayCommand]
     private Task RefreshIndexAsync() => RunIndexOperationAsync(null);
 
+    // Progress<T> posts asynchronously. Each transfer owns its callbacks until its
+    // phase ends. Stop accepting reports and drain an in-flight render before the
+    // caller advances the queue, even on exceptions and cancellation.
+    private static async Task<TResult> WithProgressAsync<T, TResult>(
+        CancellationToken token, Action<T> render, Func<IProgress<T>, Task<TResult>> transfer)
+    {
+        var gate = new object();
+        bool closed = false, rendering = false;
+        TaskCompletionSource? drained = null;
+        var progress = new Progress<T>(value =>
+        {
+            lock (gate)
+            {
+                // Skip overlapping redraws on a thread pool. Never
+                // hold the gate across property notifications or dispatcher calls.
+                if (closed || rendering || token.IsCancellationRequested) return;
+                rendering = true;
+            }
+            try { render(value); }
+            finally
+            {
+                lock (gate)
+                {
+                    rendering = false;
+                    drained?.TrySetResult();
+                }
+            }
+        });
+
+        try { return await transfer(progress); }
+        finally
+        {
+            lock (gate)
+            {
+                closed = true;
+                if (rendering) drained = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            }
+            if (drained is not null) await drained.Task;
+        }
+    }
+
     private async Task RunIndexOperationAsync(DriverIndexOffer? offer)
     {
         if (!CanStartBatchOperation || !await _operationGate.WaitAsync(0)) return;
@@ -564,10 +605,8 @@ public sealed partial class DriverManagerViewModel : ModuleViewModelBase
         try
         {
             StatusNotice = Text("Checking");
-            var prog = new Progress<DriverDownloadProgress>(p =>
+            var updated = await WithProgressAsync(operation.Token, (DriverDownloadProgress p) =>
             {
-                // Progress<T> posts to the dispatcher and can arrive after a retry.
-                if (_activeOpCts != operation || operation.IsCancellationRequested) return;
                 IsTransferIndeterminate = p.TotalBytes <= 0;
                 DownloadProgressPercent = p.TotalBytes > 0 ? Math.Clamp(p.BytesReceived * 100.0 / p.TotalBytes, 0, 100) : 0;
                 ActiveTransferPercentDisplay = $"{DownloadProgressPercent:F1}%";
@@ -578,11 +617,10 @@ public sealed partial class DriverManagerViewModel : ModuleViewModelBase
                 DownloadStatusText = p.StatusText;
                 ActiveOperationState = DriverQueueItemState.Downloading;
                 UpdateTrayDownloadStatus($"Downloading SDI Index: {DownloadProgressPercent:F0}% ({DriverDisplayFormatting.FormatIecSpeed((long)p.BytesPerSecond)})");
-            });
-            var updated = offer is null
-                ? await _indexProvider.RefreshIndexAsync(false, prog, operation.Token)
-                : await ((ICheckedDriverIndexDownloader)_indexProvider).DownloadCheckedIndexAsync(
-                    offer, confirmed: true, prog, operation.Token);
+            }, progress => offer is null
+                ? _indexProvider.RefreshIndexAsync(false, progress, operation.Token)
+                : ((ICheckedDriverIndexDownloader)_indexProvider).DownloadCheckedIndexAsync(
+                    offer, confirmed: true, progress, operation.Token));
             operation.Token.ThrowIfCancellationRequested();
             IndexMetadata = updated;
             IndexLastUpdatedDisplay = IndexMetadata.LastUpdatedUtc?.ToLocalTime().ToString("yyyy-MM-dd HH:mm") ?? Text("Never");
@@ -821,11 +859,25 @@ public sealed partial class DriverManagerViewModel : ModuleViewModelBase
         StatusNotice = Text("InstallLater", ReadyToInstallItems.Count);
     }
 
+    private void DiscardInstallPreparation()
+    {
+        // Keep verified bytes, but don't save a cancelled preparation as recoverable consent.
+        foreach (var row in ReadyToInstallItems)
+        {
+            if (row.State != DriverQueueItemState.ReadyToInstall) continue;
+            row.State = DriverQueueItemState.Completed;
+            row.DetailMessage = Text("Downloaded", row.SignatureVerification?.SignerName ?? "—");
+        }
+        ReadyToInstallItems.Clear();
+        ShowReadyToInstallPanel = false;
+        ReadyToInstallSummary = string.Empty;
+    }
+
     [RelayCommand]
     private void CancelReadyToInstall()
     {
-        ReadyToInstallItems.Clear();
-        ShowReadyToInstallPanel = false;
+        DiscardInstallPreparation();
+        PersistDownloadQueueSnapshot();
         StatusNotice = Text("InstallCancelled");
     }
 
@@ -861,10 +913,11 @@ public sealed partial class DriverManagerViewModel : ModuleViewModelBase
         _activeOpCts?.Dispose();
         using var operation = new CancellationTokenSource();
         _activeOpCts = operation;
-        bool IsLive() => ReferenceEquals(_activeOpCts, operation) && !operation.IsCancellationRequested;
-        static bool InProgress(DriverDownloadQueueRow row) => row.State is
-            DriverQueueItemState.Queued or DriverQueueItemState.Connecting or DriverQueueItemState.WaitingForPeers or
-            DriverQueueItemState.Downloading or DriverQueueItemState.Paused or DriverQueueItemState.Verifying or DriverQueueItemState.Extracting;
+        static bool Transferring(DriverDownloadQueueRow row) => row.State is
+            DriverQueueItemState.Connecting or DriverQueueItemState.WaitingForPeers or
+            DriverQueueItemState.Downloading or DriverQueueItemState.Paused;
+        static bool InProgress(DriverDownloadQueueRow row) => Transferring(row) ||
+            row.State is DriverQueueItemState.Queued or DriverQueueItemState.Verifying or DriverQueueItemState.Extracting;
         IsTransferActive = true;
         IsTransferPaused = false;
         ShowReadyToInstallPanel = false;
@@ -922,21 +975,16 @@ public sealed partial class DriverManagerViewModel : ModuleViewModelBase
                             r.Evaluation.AvailablePackage!.InfRelativePath,
                             Path.Combine(DefaultCacheDirectory, "staging", r.QueueId)))
                         .ToList();
-                    var sharedProg = new Progress<CoreVeyX.Infrastructure.Drivers.SevenZipExtractionProgress>(p =>
+                    sharedExtractions = await WithProgressAsync(operation.Token, (CoreVeyX.Infrastructure.Drivers.SevenZipExtractionProgress p) =>
                     {
-                        if (!IsLive() || !packRows.All(InProgress)) return;
                         IsTransferIndeterminate = false;
                         DownloadProgressPercent = p.Percent;
                         ActiveTransferPercentDisplay = $"{p.Percent:F1}%";
                         ActiveTransferMetaLine = $"{p.StatusMessage} · {Eta(p.EstimatedRemaining)} · Shared Package {packIdx} of {plan.UniquePackageCount}";
                         foreach (var pr in packRows)
-                        {
                             pr.ProgressPercent = p.Percent;
-                            pr.State = DriverQueueItemState.Extracting;
-                        }
-                    });
-                    sharedExtractions = await sdiShared.ExtractSharedPackPackagesAsync(
-                        packGroup.CachedFilePath, multiTargets, sharedProg, _activeOpCts.Token);
+                    }, progress => sdiShared.ExtractSharedPackPackagesAsync(
+                        packGroup.CachedFilePath, multiTargets, progress, operation.Token));
                 }
 
                 foreach (var row in packRows)
@@ -955,9 +1003,13 @@ public sealed partial class DriverManagerViewModel : ModuleViewModelBase
                     else if (pkg.RequiresPeerToPeerTransfer &&
                         _indexProvider is CoreVeyX.Infrastructure.Drivers.SdiDriverIndexProvider sdiProv)
                     {
-                        var tProg = new Progress<SdiTorrentTransferProgress>(p =>
+                        var (ok, infPath, msg) = await WithProgressAsync(operation.Token, (SdiTorrentTransferProgress p) =>
                         {
-                            if (!IsLive() || !InProgress(row)) return;
+                            // The service owns the result. Its final notification cannot restart the
+                            // transfer, nor may a later row rewrite a verified sibling sharing this pack.
+                            if (p.State is SdiTorrentTransferState.Completed or SdiTorrentTransferState.Failed or SdiTorrentTransferState.Cancelled)
+                                return;
+                            if (!Transferring(row) && p.State != SdiTorrentTransferState.Verifying) return;
                             IsTransferIndeterminate = p.TotalSelectedBytes <= 0;
                             DownloadProgressPercent = p.PercentComplete;
                             ActiveTransferPercentDisplay = $"{p.PercentComplete:F1}%";
@@ -977,29 +1029,25 @@ public sealed partial class DriverManagerViewModel : ModuleViewModelBase
                                 SdiTorrentTransferState.Downloading => p.ConnectedPeers == 0 && p.BytesDownloaded == 0 ? DriverQueueItemState.WaitingForPeers : DriverQueueItemState.Downloading,
                                 _ => DriverQueueItemState.Connecting
                             };
-                            ActiveOperationState = mappedState;
+                            ActiveOperationState = row.State == DriverQueueItemState.Extracting ? row.State : mappedState;
                             foreach (var pr in packRows)
                             {
+                                if (!Transferring(pr) && !ReferenceEquals(pr, row)) continue;
                                 pr.ProgressPercent = p.PercentComplete;
-                                pr.State = mappedState;
+                                pr.State = ActiveOperationState;
                             }
                             UpdateTrayDownloadStatus($"Downloading {primaryDevice}: {p.PercentComplete:F0}% ({DriverDisplayFormatting.FormatIecSpeed(p.DownloadSpeedBytesPerSecond)})");
-                        });
-
-                        var (ok, infPath, msg) = await sdiProv.DownloadAndExtractDriverPackAsync(
-                            pkg,
-                            userExplicitlyConsentedP2p: userExplicitlyConsentedP2p,
-                            stageDir,
-                            tProg,
-                            _activeOpCts.Token);
+                        }, progress => sdiProv.DownloadAndExtractDriverPackAsync(
+                            pkg, userExplicitlyConsentedP2p, stageDir, progress, operation.Token));
                         stagedInfPath = ok ? infPath : null;
                         dlMsg = msg;
                     }
                     else
                     {
-                        var hProg = new Progress<DriverDownloadProgress>(p =>
+                        string downloadDir = Path.Combine(DefaultCacheDirectory, "downloads");
+                        var (ok, path, msg) = await WithProgressAsync(operation.Token, (DriverDownloadProgress p) =>
                         {
-                            if (!IsLive() || !InProgress(row)) return;
+                            if (!Transferring(row)) return;
                             IsTransferIndeterminate = p.TotalBytes <= 0;
                             double pct = p.TotalBytes > 0 ? Math.Clamp(p.BytesReceived * 100.0 / p.TotalBytes, 0, 100) : 0;
                             DownloadProgressPercent = pct;
@@ -1011,11 +1059,8 @@ public sealed partial class DriverManagerViewModel : ModuleViewModelBase
                             ActiveOperationState = DriverQueueItemState.Downloading;
                             row.ProgressPercent = pct;
                             row.State = DriverQueueItemState.Downloading;
-                        });
-
-                        string downloadDir = Path.Combine(DefaultCacheDirectory, "downloads");
-                        var (ok, path, msg) = await _downloadService.DownloadOrStagePackageAsync(
-                            pkg, downloadDir, userExplicitlyConsentedP2p, userExplicitlyConsentedP2p && pkg.RequiresPeerToPeerTransfer, hProg, _activeOpCts.Token);
+                        }, progress => _downloadService.DownloadOrStagePackageAsync(
+                            pkg, downloadDir, userExplicitlyConsentedP2p, userExplicitlyConsentedP2p && pkg.RequiresPeerToPeerTransfer, progress, operation.Token));
                         stagedInfPath = ok ? path : null;
                         dlMsg = msg;
                     }
@@ -1076,13 +1121,19 @@ public sealed partial class DriverManagerViewModel : ModuleViewModelBase
         }
         catch (OperationCanceledException)
         {
-            foreach (var q in DownloadQueue.Where(InProgress)) q.State = DriverQueueItemState.Cancelled;
+            DiscardInstallPreparation();
+            foreach (var row in DownloadQueue.Where(InProgress))
+            {
+                row.State = DriverQueueItemState.Cancelled;
+                row.DetailMessage = Text("Queue.Cancelled");
+            }
             ActiveOperationState = DriverQueueItemState.Cancelled;
             StatusNotice = Text("Stopped");
         }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"Driver transfer failed ({ex.GetType().Name})");
+            DiscardInstallPreparation();
             foreach (var q in DownloadQueue.Where(InProgress)) q.State = DriverQueueItemState.Failed;
             ActiveOperationState = DriverQueueItemState.Failed;
             StatusNotice = Text("Failed");

@@ -71,6 +71,7 @@ public abstract class SyntheticDriverFixture : IDisposable
         public byte[]? Payload { get; set; }
         public bool Cancel { get; set; }
         public bool ExpectPackage { get; set; }
+        public Action<IProgress<SdiTorrentTransferProgress>?>? BeforeReply { get; set; }
         public Func<string, bool>? LastSelection { get; private set; }
         public Task PauseActiveTransferAsync() => Task.CompletedTask;
         public Task ResumeActiveTransferAsync() => Task.CompletedTask;
@@ -85,6 +86,7 @@ public abstract class SyntheticDriverFixture : IDisposable
             Assert.True(options.UserExplicitlyConsentedP2p);
             Assert.Equal(!ExpectPackage, fileSelector("Index/SDI/DP_LAN_26111.bin"));
             Assert.Equal(ExpectPackage, fileSelector("drivers/DP_LAN_26111.7z"));
+            BeforeReply?.Invoke(progress);
             if (Payload is null)
                 return Task.FromResult(new SdiTorrentDownloadResult(false, Cancel, "sample", [], 0, 0, 0, TimeSpan.Zero, "aborted"));
             string index = Path.Combine(destinationDirectory, "DP_LAN_26111.bin");
@@ -101,9 +103,10 @@ public abstract class SyntheticDriverFixture : IDisposable
             bundledIndexDirectory: Path.Combine(_root.FullName, "bundle"));
     }
 
-    protected DriverManagerViewModel Manager() => new(new Inventory(), _provider, new(), new DriverDownloadService(_http),
-        null!, null!, null!, new SqliteDriverHistoryService(Path.Combine(_root.FullName, "history.db"), () => null),
-        new LocalizationService());
+    protected DriverManagerViewModel Manager(IDriverDownloadService? download = null, IDriverSignatureVerifier? verifier = null)
+        => new(new Inventory(), _provider, new(), download ?? new DriverDownloadService(_http),
+            null!, null!, null!, new SqliteDriverHistoryService(Path.Combine(_root.FullName, "history.db"), () => null),
+            new LocalizationService(), verifier);
 
     public void Dispose()
     {
