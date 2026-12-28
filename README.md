@@ -6,8 +6,13 @@
 
 Windows hardware monitoring and diagnostics in English and বাংলা. The desktop app combines live sensor charts, drive health, history, and offline driver inventory in one place.
 
-**Development source · 1.5.1-beta · Windows 10/11 x64**
-This repository contains the current development build. No installer or portable release is published.
+**[Download CoreVey X 1.5.1-beta for Windows 10/11 x64](https://github.com/arafatislam41/CoreVey-X/releases/tag/v1.5.1-beta)**
+
+Choose the Setup installer or the Portable ZIP on the release page. This beta is unsigned and requires manual installation. Windows may display an unknown publisher warning. Keep Windows security protections enabled.
+
+The public beta includes driver inventory. For offline driver matching, use an existing compatible index or import one in Driver Manager. No SDI database, torrent or driver packs are bundled.
+
+**বাংলা** — [ডাউনলোড পাতায়](https://github.com/arafatislam41/CoreVey-X/releases/tag/v1.5.1-beta) Setup বা Portable ZIP বেছে নিন। এই বেটা সাইন করা নেই। অটো-আপডেট বন্ধ আছে।
 
 ## What you can inspect
 
@@ -26,7 +31,7 @@ dotnet build CoreVeyX.sln -c Release --no-restore
 dotnet build installer/CoreVeyX.Setup/CoreVeyX.Setup.csproj -c Release
 ```
 
-The installer project builds the setup application. A distributable package also requires a reviewed payload, signing configuration and a separate release review.
+The installer project builds the setup application. Signed releases require a reviewed payload, signing configuration and a separate release review.
 
 ## Verify changes
 
