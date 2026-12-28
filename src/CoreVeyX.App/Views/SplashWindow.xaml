@@ -54,7 +54,7 @@
 
             <!-- Compact Footer -->
             <Grid Grid.Row="2">
-                <TextBlock x:Name="VersionBadgeText" Text="Version 1.5.0-beta"
+                <TextBlock x:Name="VersionBadgeText" Text="Version 1.5.1-beta"
                            FontFamily="Cascadia Mono, Consolas" FontSize="11" Foreground="#94A3B8" HorizontalAlignment="Left"/>
                 <TextBlock Text="© 2026 Md. Arafat Islam"
                            FontFamily="Segoe UI Variable, Segoe UI" FontSize="11" Foreground="#64748B" HorizontalAlignment="Right"/>

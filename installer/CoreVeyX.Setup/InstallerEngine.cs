@@ -20,7 +20,7 @@ public sealed record ExistingInstallInfo(bool IsInstalled, string? InstalledPath
 public static class InstallerEngine
 {
     public const string AppName = "CoreVey X";
-    public const string AppVersion = "1.5.0-beta";
+    public const string AppVersion = "1.5.1-beta";
     public const string InstallManifestFileName = ".coreveyx-install-manifest.json";
     public static readonly string LegacyInstallManifestFileName = "." + LegacyProfile.Id.ToLowerInvariant() + "-install-manifest.json";
     public const string Publisher = "Md. Arafat Islam";

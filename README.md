@@ -6,7 +6,7 @@
 
 Windows hardware monitoring and diagnostics in English and বাংলা. The desktop app combines live sensor charts, drive health, history, and offline driver inventory in one place.
 
-**Development source · 1.5.0-beta · Windows 10/11 x64**
+**Development source · 1.5.1-beta · Windows 10/11 x64**
 This repository contains the current development build. No installer or portable release is published.
 
 ## What you can inspect

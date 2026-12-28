@@ -6,10 +6,10 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>CoreVeyX.Updater</AssemblyName>
     <RootNamespace>CoreVeyX.Updater</RootNamespace>
-    <Version>1.5.0</Version>
-    <AssemblyVersion>1.5.0.0</AssemblyVersion>
-    <FileVersion>1.5.0.0</FileVersion>
-    <InformationalVersion>1.5.0-beta</InformationalVersion>
+    <Version>1.5.1</Version>
+    <AssemblyVersion>1.5.1.0</AssemblyVersion>
+    <FileVersion>1.5.1.0</FileVersion>
+    <InformationalVersion>1.5.1-beta</InformationalVersion>
     <Product>CoreVey X</Product>
     <Company>Md. Arafat Islam</Company>
     <Authors>Md. Arafat Islam</Authors>

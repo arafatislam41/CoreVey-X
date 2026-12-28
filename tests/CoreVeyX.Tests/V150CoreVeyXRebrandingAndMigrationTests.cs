@@ -31,7 +31,7 @@ public sealed class V150CoreVeyXRebrandingAndMigrationTests
         Assert.Equal("CVX", AppIdentity.ShortBrand);
         Assert.Equal("CoreVeyX", AppIdentity.TechnicalIdentifier);
         Assert.Equal("Hardware Intelligence & Diagnostics", AppIdentity.Tagline);
-        Assert.Equal("1.5.0-beta", AppIdentity.Version);
+        Assert.Equal("1.5.1-beta", AppIdentity.Version);
         Assert.Equal("CoreVeyX.exe", AppIdentity.ExecutableName);
         Assert.Equal("CoreVeyX.Worker.exe", AppIdentity.WorkerExecutableName);
         Assert.Equal("CoreVeyX.Updater.exe", AppIdentity.UpdaterExecutableName);
@@ -52,6 +52,16 @@ public sealed class V150CoreVeyXRebrandingAndMigrationTests
     [Fact]
     public void CurrentReleaseIdentity_IsConsistentAcrossAssembliesAndUpdateChannels()
     {
+        Assert.Equal(AppIdentity.Version, InstallerEngine.AppVersion);
+        var current = SemanticVersion.Parse(AppIdentity.Version);
+        Assert.True(current.CompareTo(SemanticVersion.Parse("1.5.0-beta-test.1")) > 0);
+        Assert.True(current.CompareTo(SemanticVersion.Parse("1.5.0-beta")) > 0);
+        foreach (var assembly in new[] { typeof(AppIdentity).Assembly, typeof(GitHubReleaseUpdateService).Assembly,
+            typeof(CoreVeyX.App.ViewModels.DriverManagerViewModel).Assembly, typeof(PortableUpdateApplier).Assembly })
+        {
+            var version = System.Diagnostics.FileVersionInfo.GetVersionInfo(assembly.Location);
+            Assert.Equal(AppIdentity.Version, version.ProductVersion?.Split('+')[0]);
+        }
         Assert.Equal("CoreVeyX.Core", typeof(AppIdentity).Assembly.GetName().Name);
         Assert.Equal("CoreVeyX.Infrastructure", typeof(GitHubReleaseUpdateService).Assembly.GetName().Name);
         Assert.Equal("CoreVeyX", typeof(CoreVeyX.App.ViewModels.DriverManagerViewModel).Assembly.GetName().Name);

@@ -1,5 +1,5 @@
 param(
-    [string]$Version = '1.5.0-beta',
+    [string]$Version = '1.5.1-beta',
     [string]$DotnetPath = 'dotnet',
     [string]$NuGetSource = '',
     [string]$SdiIndexSourceDir = '',
@@ -16,6 +16,15 @@ $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 if ($Version -notmatch '^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$') { throw 'Invalid release version.' }
 if (!$LocalPreview -and (!$env:CVX_MANIFEST_PUBLIC_KEY -or !$ManifestSigner -or !(Test-Path -LiteralPath $ManifestSigner -PathType Leaf))) {
     throw 'Release requires a pinned public key and an authorized offline manifest signer. Use -LocalPreview only for unpublished builds.'
+}
+if (!$LocalPreview) {
+    $project = [xml](Get-Content -LiteralPath (Join-Path $root 'src/CoreVeyX.App/CoreVeyX.App.csproj') -Raw)
+    if ($Version -cne $project.Project.PropertyGroup.InformationalVersion) {
+        throw 'The release version must match the application version.'
+    }
+    if (!$ReviewDirectory -or !(Test-Path -LiteralPath (Join-Path $ReviewDirectory 'review.json') -PathType Leaf)) {
+        throw 'Supply the distribution review directory before signing.'
+    }
 }
 if ([string]::IsNullOrWhiteSpace($StageRoot)) {
     $StageRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("CoreVeyX_Pkg_" + [Guid]::NewGuid().ToString('N').Substring(0, 8))
@@ -227,6 +236,10 @@ if (!$LocalPreview) {
     }
 }
 
+$notes = Join-Path $root "docs/releases/v$Version.md"
+if (Test-Path -LiteralPath $notes -PathType Leaf) {
+    Copy-Item -LiteralPath $notes -Destination (Join-Path $outDir "RELEASE_NOTES_v$Version.md")
+}
 $filesToHash = @(
     $manifestName,
     "CoreVeyX-Setup-$Version-win-x64.exe",

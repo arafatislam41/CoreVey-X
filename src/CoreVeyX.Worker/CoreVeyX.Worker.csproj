@@ -11,10 +11,10 @@
     <Product>CoreVey X</Product>
     <Title>CoreVey X Isolated Diagnostic Worker</Title>
     <Description>Isolated native workload execution host for CoreVey X benchmarks and stability testing</Description>
-    <Version>1.5.0</Version>
-    <AssemblyVersion>1.5.0.0</AssemblyVersion>
-    <FileVersion>1.5.0.0</FileVersion>
-    <InformationalVersion>1.5.0-beta</InformationalVersion>
+    <Version>1.5.1</Version>
+    <AssemblyVersion>1.5.1.0</AssemblyVersion>
+    <FileVersion>1.5.1.0</FileVersion>
+    <InformationalVersion>1.5.1-beta</InformationalVersion>
     <Company>Md. Arafat Islam</Company>
     <Authors>Md. Arafat Islam</Authors>
     <Copyright>© 2026 Md. Arafat Islam</Copyright>

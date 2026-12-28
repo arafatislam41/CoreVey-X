@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Semantic release version (e.g. 1.5.0-beta)"
+        description: "Semantic release version (e.g. 1.5.1-beta)"
         required: true
-        default: "1.5.0-beta"
+        default: "1.5.1-beta"
       channel:
         description: "Release channel (Stable or Beta)"
         required: true
@@ -35,6 +35,14 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
+      - name: Restore solution and setup dependencies
+        shell: pwsh
+        run: |
+          dotnet restore CoreVeyX.sln
+          if ($LASTEXITCODE) { throw 'Solution restore failed.' }
+          dotnet restore installer/CoreVeyX.Setup/CoreVeyX.Setup.csproj
+          if ($LASTEXITCODE) { throw 'Setup restore failed.' }
+
       - name: Run isolated safety suites
         shell: pwsh
         run: ./scripts/Test-Phase3Safety.ps1
@@ -47,10 +55,12 @@ jobs:
           CVX_MANIFEST_PUBLIC_KEY: ${{ vars.CVX_MANIFEST_PUBLIC_KEY }}
           CVX_MANIFEST_SIGNER: ${{ vars.CVX_MANIFEST_SIGNER }}
           CVX_INDEX_SOURCE: ${{ vars.CVX_INDEX_SOURCE }}
+          CVX_REVIEW_DIRECTORY: ${{ vars.CVX_REVIEW_DIRECTORY }}
           AZURE_CODESIGNING_DLIB: ${{ secrets.AZURE_CODESIGNING_DLIB }}
           AZURE_CODESIGNING_METADATA: ${{ secrets.AZURE_CODESIGNING_METADATA }}
           CODESIGN_CERT_THUMBPRINT: ${{ secrets.CODESIGN_CERT_THUMBPRINT }}
         run: |
           if (($env:REL_CHANNEL -eq 'Beta') -ne $env:REL_VER.Contains('-')) { throw 'Release channel and version disagree.' }
           ./scripts/package-v150-coreveyx.ps1 -Version $env:REL_VER -StageRoot 'out' `
-            -ManifestSigner $env:CVX_MANIFEST_SIGNER -SdiIndexSourceDir $env:CVX_INDEX_SOURCE
+            -ManifestSigner $env:CVX_MANIFEST_SIGNER -SdiIndexSourceDir $env:CVX_INDEX_SOURCE `
+            -ReviewDirectory $env:CVX_REVIEW_DIRECTORY
