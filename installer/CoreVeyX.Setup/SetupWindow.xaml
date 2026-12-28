@@ -35,7 +35,7 @@
                 </Viewbox>
             </Border>
             <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,10,0">
-                <TextBlock x:Name="HeaderTitle" Text="Install CoreVey X v1.5.1-beta" FontSize="20" FontWeight="SemiBold" Foreground="#F1F5F9"/>
+                <TextBlock x:Name="HeaderTitle" Text="Install CoreVey X v1.5.2-beta" FontSize="20" FontWeight="SemiBold" Foreground="#F1F5F9"/>
                 <TextBlock x:Name="HeaderSubtitle"
                            Text="Hardware Intelligence &amp; Diagnostics · Developed by Md. Arafat Islam (CSE, UIU · Bangladesh)"
                            FontSize="11.5" Foreground="#A6B4CA" Margin="0,3,0,0" TextWrapping="Wrap"/>

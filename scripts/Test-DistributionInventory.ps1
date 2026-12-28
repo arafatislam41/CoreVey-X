@@ -60,6 +60,17 @@ foreach ($file in $files + 'release/setup.exe') {
 Write-DistributionNotices $stage $root $libs 'test' $review -LocalPreview -Cache $cache
 $inventory = Get-Content -LiteralPath (Join-Path $stage 'ThirdParty\inventory.json') -Raw | ConvertFrom-Json
 Assert-InventoryPairs ($expected -notlike 'CoreVeyX*') $inventory.identity
+Assert-PackageNoticeCoverage $stage @('BlackSharp.Core','DiskInfoToolkit','HidSharp','RAMSPDToolkit-NDD',
+    'SharpGen.Runtime','SharpGen.Runtime.COM','SQLitePCLRaw.bundle_e_sqlite3','SQLitePCLRaw.core',
+    'SQLitePCLRaw.lib.e_sqlite3','SQLitePCLRaw.provider.e_sqlite3')
+# An ID in prose, in another column or as a prefix of a different package does not cover the table.
+$noticeFixture = [IO.Directory]::CreateDirectory((Join-Path $fixture 'notices')).FullName
+@('Example','## 1. Dependencies','| Example.Core | Example |','## 2. Other','| Example |') |
+    Set-Content -LiteralPath (Join-Path $noticeFixture 'THIRD_PARTY_NOTICES.md')
+'Example' | Set-Content -LiteralPath (Join-Path $noticeFixture 'THIRD_PARTY_LICENSES.txt')
+Assert-InventoryRejected { Assert-PackageNoticeCoverage $noticeFixture @('Example') } 'Missing package in THIRD_PARTY_NOTICES'
+Assert-InventoryRejected { Assert-PackageNoticeCoverage $noticeFixture @('Example.Core') } 'Missing package in THIRD_PARTY_LICENSES'
+[pscustomobject]@{testName='DistributionInventory.F31_ExactPackageIdsInBothNoticeFiles'; outcome='Passed'}
 $inputFile = Join-Path $stage 'ThirdParty\review-inputs.sha256'
 $approval = @{reviewer='synthetic'; sha256=(Get-FileHash -LiteralPath $inputFile).Hash
     approved=@{NuGet=$true; MPL=$true; smartmontools=$true; '7zr'=$true; SDI=$false}}

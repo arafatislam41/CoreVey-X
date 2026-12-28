@@ -12,7 +12,7 @@ using Xunit;
 
 namespace CoreVeyX.Tests;
 
-// AG2-001 through AG2-006. Synthetic inputs only. No device, driver or database access.
+// Phase 2 review and follow-up cases. Synthetic inputs only. No device, driver or database access.
 public sealed class PhaseTwoReviewTests
 {
     private static StorageDriveInfo Nvme() => new()
@@ -130,6 +130,51 @@ public sealed class PhaseTwoReviewTests
             Assert.Equal("X9/47 Blue", second.ToolDisplayName);
         }
         finally { File.Delete(file); }
+    }
+
+    [Theory]
+    [InlineData("csv")]
+    [InlineData("html")]
+    public async Task A07_SnapshotLearnsHostAliasesAcrossFieldsBeforeFormatting(string format)
+    {
+        const string alias = "ws-alias-88";
+        var sample = new HardwareSnapshot
+        {
+            Health = new() { Headline = @"C:\Users\Sample/mix\x.txt host=ws-alias-88 mac=11:22:33:44:55:66" },
+            Cpu = new() { Name = "CPU WS-ALIAS-88" },
+            Gpus = [new() { Name = "GPU ws-alias-88" }]
+        };
+        var inventory = new HardwareInventory { ComputerName = "WS-OTHER-99" };
+        var file = Path.Combine(Path.GetTempPath(), $"cvx-{Guid.NewGuid():N}.{format}");
+        var service = new ReportExportService();
+        try
+        {
+            foreach (bool redact in new[] { true, false })
+            {
+                if (format == "csv") await service.ExportSnapshotCsvAsync(file, sample, inventory, redact);
+                else await service.ExportHtmlReportAsync(file, sample, inventory, [], [], [], TemperatureUnit.Celsius, redact);
+                var text = await File.ReadAllTextAsync(file);
+                if (redact)
+                {
+                    Assert.DoesNotContain(alias, text, StringComparison.OrdinalIgnoreCase);
+                    Assert.Contains("GPU [REDACTED-HOST]", text);
+                }
+                else Assert.Contains("GPU ws-alias-88", text);
+            }
+            Assert.Equal("GPU ws-alias-88", sample.Gpus[0].Name);
+        }
+        finally { File.Delete(file); }
+    }
+
+    [Fact]
+    public void A08_TechnicalBusNameDoesNotExemptExplicitOrLongerHostNames()
+    {
+        static string Clean(string text, string? host = null) => ReportPrivacyRedactor.RedactFreeText(text, host, true);
+        Assert.Equal("HOST-BUS [REDACTED-SERIAL]", Clean("HOST-BUS SN-850X"));
+        Assert.Equal("host=[REDACTED-HOST]", Clean("host=HOST-BUS"));
+        Assert.Equal("[REDACTED-HOST]", Clean("HOST-BUS", "HOST-BUS"));
+        Assert.Equal("[REDACTED-HOST]", Clean("HOST-BUS-02"));
+        Assert.Equal("[REDACTED-HOST]", Clean("HOST-BUS.example"));
     }
 
     private const string Serial = "SN-PRIVATE-9999";
@@ -298,6 +343,8 @@ public sealed class PhaseTwoReviewTests
     [Theory]
     [InlineData("9223372036854775808")]
     [InlineData("18446744073709551616")]
+    [InlineData("+9223372036854775808")]
+    [InlineData("  +18446744073709551616  ")]
     public void A05_SingleOversizedScsiBucketSaturates(string count)
     {
         var d = Parse(new { device = new { protocol = "SCSI" }, scsi_model_name = "SAS",
@@ -306,6 +353,31 @@ public sealed class PhaseTwoReviewTests
         Assert.True(d.HasUnverifiedCounters);
         Assert.Equal(HealthState.Critical, d.HealthState);
         Assert.True(DriveBenchmarkSafetyPolicy.EvaluateDrive(d).IsHardBlockedCritical);
+    }
+
+    [Fact]
+    public void A09_ScsiPlusSignDoesNotAdmitMalformedCounts()
+    {
+        static StorageDriveInfo Read(string value) => Parse(new
+        {
+            device = new { protocol = "SCSI" }, scsi_model_name = "SAS",
+            scsi_error_counter_log = new { read = new { total_uncorrected_errors = value } },
+            scsi_grown_defect_list = value
+        });
+        foreach (string invalid in new[] { "+", "++9223372036854775808", "-9223372036854775809", "+ 9223372036854775808", "+9.2" })
+        {
+            var disk = Read(invalid);
+            Assert.Null(disk.MediaErrors);
+            Assert.Null(disk.ReallocatedSectors);
+            Assert.True(disk.HasUnverifiedCounters);
+        }
+        var valid = Read("+42");
+        Assert.Equal(42, valid.MediaErrors);
+        Assert.False(valid.HasUnverifiedCounters);
+        var overflow = Read("+9223372036854775808");
+        Assert.Equal(long.MaxValue, overflow.ReallocatedSectors);
+        Assert.Equal(long.MaxValue, overflow.MediaErrors);
+        Assert.True(overflow.HasUnverifiedCounters);
     }
 
     [Theory]

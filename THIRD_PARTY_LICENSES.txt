@@ -17,8 +17,9 @@ metadata, license files and reviewed supplementary notices in ThirdParty/.
 SharpCompress 0.50.12 handles archives. Optional network transfers use
 MonoTorrent 3.0.2, Mono.Nat 3.0.0 and ReusableTasks 4.0.0. See their package
 notices and https://www.nuget.org/packages/SharpCompress/0.50.12.
-The payload includes 7zr.exe and binary SDI indexes, their manifest and a
-torrent descriptor. See THIRD_PARTY_NOTICES.md and the tool-specific notices.
+The payload includes 7zr.exe. The 1.5.1-beta manual download omits SDI
+indexes, the torrent descriptor and DriverPacks. See THIRD_PARTY_NOTICES.md
+and the tool-specific notices for the package contents.
 Confirm exact redistribution permissions and corresponding source before release.
 
 -------------------------------------------------------------------------------

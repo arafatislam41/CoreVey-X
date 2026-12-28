@@ -34,13 +34,39 @@ public static partial class ReportPrivacyRedactor
         key.StartsWith("host", StringComparison.OrdinalIgnoreCase) ||
         key.Equals("computer name", StringComparison.OrdinalIgnoreCase) ? RedactedHostToken : RedactedSerialToken;
 
+    // A name labelled in one field can appear without its label in another.
+    // Read the original values before individual cells are redacted or escaped.
+    private static IEnumerable<string?> SnapshotFields(HardwareSnapshot snapshot)
+    {
+        yield return snapshot.Health.Headline;
+        yield return snapshot.Cpu.Name;
+        yield return snapshot.Battery.Name;
+        foreach (var gpu in snapshot.Gpus) yield return gpu.Name;
+        foreach (var drive in snapshot.StorageDrives)
+        {
+            yield return drive.Model;
+            yield return drive.HealthSummary;
+            foreach (var warning in drive.SmartWarnings) yield return warning;
+        }
+        foreach (var sensor in snapshot.SensorDiagnostics)
+        {
+            yield return sensor.MetricName;
+            yield return sensor.CurrentValue;
+            yield return sensor.ReasonDetail;
+            yield return sensor.ActionableSolution;
+        }
+    }
+
     internal static Func<string, string> TextFilter(bool redact, HardwareSnapshot? snapshot = null,
         HardwareInventory? inventory = null, IEnumerable<string?>? context = null)
     {
         if (!redact) return value => value;
         var host = inventory?.ComputerName;
         var identifiers = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var field in context ?? [])
+        context ??= [];
+        if (snapshot is not null) context = context.Concat(SnapshotFields(snapshot));
+        if (inventory is not null) context = context.Concat(inventory.AllEntries.Select(e => e.Value));
+        foreach (var field in context)
         {
             if (string.IsNullOrWhiteSpace(field)) continue;
             foreach (Match match in InlineIdentifierRegex().Matches(field))
@@ -117,7 +143,9 @@ public static partial class ReportPrivacyRedactor
         result = MacAddressRegex().Replace(result, RedactedMacToken);
         result = InlineIdentifierRegex().Replace(result, m =>
             m.Groups["key"].Value + "=" + IdentifierToken(m.Groups["key"].Value));
-        result = PrefixedIdentifierRegex().Replace(result, m => IdentifierToken(m.Groups["key"].Value));
+        // HOST-BUS is also a hardware term. Labelled and known host names are still masked.
+        result = PrefixedIdentifierRegex().Replace(result, m =>
+            m.Value == "HOST-BUS" ? m.Value : IdentifierToken(m.Groups["key"].Value));
         result = GpuUuidRegex().Replace(result, "[REDACTED-GPU]");
 
         if (!string.IsNullOrWhiteSpace(hostName) && hostName.Length >= 3)

@@ -442,15 +442,24 @@ public sealed class P1RegressionTests : IDisposable
         Assert.Equal(!success, File.Exists(Path.Combine(target, LegacyProfile.Launcher)));
     }
 
-    private sealed class ReleaseFeed(string envelope) : HttpMessageHandler
+    private sealed class ReleaseFeed(string envelope, string version = "1.5.0-beta",
+        UpdateAssetDescriptor? asset = null, byte[]? payload = null) : HttpMessageHandler
     {
+        public int PackageRequests { get; private set; }
+
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
-            string name = "update-manifest-1.5.0-beta.sig.json";
+            if (asset != null && request.RequestUri!.AbsoluteUri == asset.DownloadUrl)
+            {
+                PackageRequests++;
+                return Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.OK)
+                    { Content = new ByteArrayContent(payload!) });
+            }
+            string name = $"update-manifest-{version}.sig.json";
             string releases = JsonSerializer.Serialize(new[] { new
             {
-                tag_name = "v1.5.0-beta", draft = false, prerelease = true,
-                assets = new[] { new { name, browser_download_url = UpdateSecurityPolicy.OfficialDownloadUrlPrefix + "v1.5.0-beta/" + name } }
+                tag_name = $"v{version}", draft = false, prerelease = true,
+                assets = new[] { new { name, browser_download_url = UpdateSecurityPolicy.OfficialDownloadUrlPrefix + $"v{version}/" + name } }
             }});
             return Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.OK)
                 { Content = new StringContent(request.RequestUri!.AbsolutePath.EndsWith(name) ? envelope : releases) });
@@ -539,6 +548,81 @@ public sealed class P1RegressionTests : IDisposable
             Assert.False(Verify());
             sign.NoTimestamp = null;
         }
+    }
+
+    [Fact]
+    public async Task F32_UnpinnedPublicBetaCannotAutoDownloadEvenWithBothPreferencesEnabled()
+    {
+        await CheckAutomaticDownload("unpinned", "1.5.1-beta", "1.5.2-beta", false, 0, UpdateStatusKind.VerificationFailed);
+    }
+
+    [Theory]
+    [InlineData("enabled", false, 1, UpdateStatusKind.ReadyToInstall)]
+    [InlineData("enabled", true, 1, UpdateStatusKind.ReadyToInstall)]
+    [InlineData("disabled", false, 0, UpdateStatusKind.UpdateAvailable)]
+    [InlineData("skipped", true, 0, UpdateStatusKind.UpdateAvailable)]
+    [InlineData("snoozed", false, 0, UpdateStatusKind.UpdateAvailable)]
+    [InlineData("corrupt", false, 1, UpdateStatusKind.VerificationFailed)]
+    [InlineData("untrusted", true, 1, UpdateStatusKind.VerificationFailed)]
+    public Task F32_AutomaticDownloadRequiresOptInAndStopsBeforeInstallation(
+        string scenario, bool portable, int requests, UpdateStatusKind expected) =>
+        CheckAutomaticDownload(scenario, "1.5.2-beta", "1.5.3-beta", portable, requests, expected);
+
+    private async Task CheckAutomaticDownload(string scenario, string installed, string next,
+        bool portable, int requests, UpdateStatusKind expected)
+    {
+        // Only inert files, an ephemeral manifest key, a synthetic publisher and an in-memory feed.
+        byte[] bytes = Encoding.UTF8.GetBytes("inert fixture");
+        if (portable)
+        {
+            var folder = Dir("payload");
+            foreach (string name in new[] { "CoreVeyX.exe", "CoreVeyX.Worker.exe", "CoreVeyX.Updater.exe" })
+                File.WriteAllBytes(Path.Combine(folder, name), bytes);
+            string path = Path.Combine(_root.FullName, "fixture.zip");
+            System.IO.Compression.ZipFile.CreateFromDirectory(folder, path);
+            bytes = File.ReadAllBytes(path);
+        }
+        var file = portable ? $"CoreVeyX-{next}-win-x64-portable.zip" : $"CoreVeyX-Setup-{next}-win-x64.exe";
+        var asset = new UpdateAssetDescriptor
+        {
+            FileName = file, PackageKind = portable ? "portable" : "installer", SizeBytes = bytes.Length,
+            Sha256 = Convert.ToHexString(SHA256.HashData(bytes)),
+            DownloadUrl = UpdateSecurityPolicy.OfficialDownloadUrlPrefix + $"v{next}/{file}"
+        };
+        var manifest = new UpdateManifest
+        {
+            Version = next, Channel = UpdateChannel.Beta, InstallerAsset = portable ? null : asset,
+            PortableAsset = portable ? asset : null
+        };
+        using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+        var pins = new Dictionary<string, string>();
+        if (scenario != "unpinned") pins["fixture"] = Convert.ToBase64String(key.ExportSubjectPublicKeyInfo());
+        var policy = new UpdateSecurityPolicy { TrustedManifestPublicKeysSpkiBase64 = pins };
+        var envelope = JsonSerializer.Serialize(UpdateManifestVerifier.CreateSignedEnvelope(manifest, key, "fixture"));
+        if (scenario == "corrupt") bytes[0] ^= 1;
+        using var feed = new ReleaseFeed(envelope, next, asset, bytes);
+        var settings = new JsonSettingsService(Path.Combine(Dir("config"), "settings.json"));
+        var prefs = await settings.LoadAsync();
+        prefs.AutomaticUpdateChecksEnabled = true;
+        prefs.UpdateCheckFrequency = UpdateCheckFrequency.OnStartup;
+        prefs.AutomaticDownloadEnabled = scenario != "disabled";
+        prefs.UpdateChannel = UpdateChannel.Beta;
+        if (scenario == "skipped") prefs.SkippedUpdateVersion = next;
+        if (scenario == "snoozed") prefs.UpdateReminderSnoozedUntilUtc = DateTime.UtcNow.AddDays(1);
+        await settings.SaveAsync(prefs);
+        var signatures = new TestSignatures();
+        if (scenario == "untrusted") signatures.Failure = "CoreVeyX.Worker.exe";
+        bool launched = false;
+        using var updater = new GitHubReleaseUpdateService(signatures, null!, settings, policy, feed, installed,
+            Dir("app"), Dir("profile"), portable, processStarter: (_, _) => launched = true);
+        using var vm = new SoftwareUpdateViewModel(updater, settings, new LocalizationService());
+        await vm.InitializeStartupAsync();
+        Assert.Equal(requests, feed.PackageRequests);
+        Assert.Equal(expected, vm.StatusKind);
+        Assert.Equal(expected == UpdateStatusKind.ReadyToInstall, vm.CanInstall);
+        if (vm.CanInstall) Assert.Equal(bytes, File.ReadAllBytes(updater.StagedPackagePath!));
+        else Assert.Null(updater.StagedPackagePath);
+        Assert.False(launched);
     }
 
     [Fact]

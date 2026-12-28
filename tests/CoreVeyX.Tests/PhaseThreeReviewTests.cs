@@ -187,6 +187,21 @@ public sealed partial class PhaseThreeReviewTests : SyntheticDriverFixture
     }
 
     [Fact]
+    public void R11_DowngradeUsesTrimmedProviderIdentityAndHighestComparableVersion()
+    {
+        var device = Device with { HasDriverInstalled = true, DriverProvider = "  Vendor\t", DriverVersion = "2.0" };
+        DriverVersionHistoryRecord Previous(string provider, string version) =>
+            new(1, device.DeviceInstanceId, device.DeviceName, provider, version, null, "oem1.inf", DateTime.UnixEpoch, "LocalScan");
+        var foreign = Previous("Vendor B ", "9.0");
+        var newer = Previous(" vendor ", "4.0");
+        var history = new[] { Previous("Vendor", "3.0"), foreign, newer };
+        Assert.Equal("4.0", DriverCompatibilityEvaluator.DetectConfirmedDowngrade(device, history));
+        Assert.Equal("4.0", DriverCompatibilityEvaluator.DetectConfirmedDowngrade(device, history.Reverse().ToArray()));
+        Assert.Null(DriverCompatibilityEvaluator.DetectConfirmedDowngrade(device, [foreign, Previous("Vendor", "2.0")]));
+        Assert.Null(DriverCompatibilityEvaluator.DetectConfirmedDowngrade(device with { HasDriverInstalled = false }, history));
+    }
+
+    [Fact]
     public async Task R07_CancelWhileAwaitingPayloadNeverShowsCompleted()
     {
         var vm = Manager();

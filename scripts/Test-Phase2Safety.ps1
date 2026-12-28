@@ -43,7 +43,7 @@ try {
     if ($checks.Where({ $_.outcome -ne 'Passed' }).Count -or ($checks.testName | Sort-Object -Unique).Count -ne $checks.Count) {
         throw 'Non-passing or duplicate Phase 2 review cases'
     }
-    $minimum = @{ A01=6; A02=10; A03=1; A04=4; A05=4; A06=1 }
+    $minimum = @{ A01=6; A02=10; A03=1; A04=4; A05=6; A06=1; A07=2; A08=1; A09=1 }
     foreach ($id in $minimum.Keys) {
         if ($checks.Where({ $_.testName -like "CoreVeyX.Tests.PhaseTwoReviewTests.$($id)_*" }).Count -lt $minimum[$id]) {
             throw "Missing Phase 2 review checks for $id"

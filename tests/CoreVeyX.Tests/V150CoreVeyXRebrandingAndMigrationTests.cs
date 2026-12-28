@@ -31,7 +31,7 @@ public sealed class V150CoreVeyXRebrandingAndMigrationTests
         Assert.Equal("CVX", AppIdentity.ShortBrand);
         Assert.Equal("CoreVeyX", AppIdentity.TechnicalIdentifier);
         Assert.Equal("Hardware Intelligence & Diagnostics", AppIdentity.Tagline);
-        Assert.Equal("1.5.1-beta", AppIdentity.Version);
+        Assert.Equal("1.5.2-beta", AppIdentity.Version);
         Assert.Equal("CoreVeyX.exe", AppIdentity.ExecutableName);
         Assert.Equal("CoreVeyX.Worker.exe", AppIdentity.WorkerExecutableName);
         Assert.Equal("CoreVeyX.Updater.exe", AppIdentity.UpdaterExecutableName);

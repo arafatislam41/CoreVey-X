@@ -458,6 +458,8 @@ public static class SmartCtlJsonParser
                         System.Globalization.CultureInfo.InvariantCulture, out var count) && count >= 0)
                         return count;
                     // Do not silently drop a real, positive count just because it cannot fit in Int64.
+                    // Match the single optional plus accepted above, without accepting repeated signs.
+                    if (digits.StartsWith('+')) digits = digits[1..];
                     if (digits.Length > 0 && digits.All(char.IsAsciiDigit))
                     {
                         uncertainCounts.Add($"SCSI {label} counter overflow — saturated, reading unverified");

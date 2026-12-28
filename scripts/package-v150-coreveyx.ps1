@@ -1,5 +1,5 @@
 param(
-    [string]$Version = '1.5.1-beta',
+    [string]$Version = '1.5.2-beta',
     [string]$DotnetPath = 'dotnet',
     [string]$NuGetSource = '',
     [string]$SdiIndexSourceDir = '',

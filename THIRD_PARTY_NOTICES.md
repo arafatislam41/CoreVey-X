@@ -5,7 +5,7 @@ Third-party libraries, bundled command-line tools, and upstream algorithmic adap
 
 ## Offline data and redistribution review
 
-CoreVey X ships binary SDI indexes, a torrent descriptor and an index manifest under `Data/SdiIndexes`. The 1.5.0-beta baseline contains 68 R2611 indexes. DriverPacks are obtained separately. The [SDI project](https://sdi-tool.org/download/) and the data have separate review requirements. Verify the exact data provenance and redistribution terms before publication.
+The 1.5.1-beta manual download omits SDI indexes, the torrent descriptor and DriverPacks. The 1.5.0-beta baseline contains 68 R2611 indexes under `Data/SdiIndexes`. The [SDI project](https://sdi-tool.org/download/) and the data have separate review requirements. Verify the exact data provenance and redistribution terms before including them in a package.
 
 Each package includes `ThirdParty/inventory.json` with resolved NuGet versions, source references, package metadata and available license files. DiskInfoToolkit, BlackSharp.Core, RAMSPDToolkit-NDD and LibreHardwareMonitorLib declare MPL-2.0 in the reviewed packages. Check [source availability](https://www.mozilla.org/en-US/MPL/2.0/FAQ/) for the exact builds. Retain smartmontools COPYING and SOURCE_OFFER, verify corresponding source for the executable and drive database, and review the [7zr binary](https://www.7-zip.org/download.html) separately. The packaged review inputs identify the files covered by the publisher's assessment.
 
@@ -16,9 +16,20 @@ Each package includes `ThirdParty/inventory.json` with resolved NuGet versions, 
 | Component | Version / Commit | License | Author / Project | Role & Distribution Model |
 |---|---|---|---|---|
 | **.NET 10 LTS & WPF** | `10.0 LTS` | MIT | Microsoft / .NET Foundation | Runtime & Windows desktop UI framework |
+| **Microsoft.Extensions.DependencyInjection**, **Microsoft.Extensions.DependencyInjection.Abstractions** | `10.0.16` | MIT | Microsoft | Service registration and resolution |
+| **System.Management** | `10.0.16` | MIT | Microsoft | Windows management queries |
+| **System.IO.Ports** | `10.0.3` | MIT | Microsoft | Serial port support |
 | **LibreHardwareMonitorLib** | `0.9.6` | MPL-2.0 | LibreHardwareMonitor Contributors | Hardware sensor telemetry (NuGet package, unmodified) |
-| **Vortice.Direct3D11 / DXGI / D3DCompiler** | `3.8.3` | MIT | Amer Koleci (Vortice.Windows) | Managed bindings to system `d3d11.dll`, `dxgi.dll`, `d3dcompiler_47.dll` inside `CoreVeyX.Worker` |
-| **Microsoft.Data.Sqlite / SQLite** | `10.0.*` / Public Domain | MIT / Public Domain | Microsoft & SQLite Authors | Local WAL telemetry, energy & diagnostic run history |
+| **BlackSharp.Core** | `1.0.7` | MPL-2.0 | BlackSharp.Core | Shared hardware library utilities |
+| **DiskInfoToolkit** | `1.1.2` | MPL-2.0 | DiskInfoToolkit | Storage device information |
+| **HidSharp** | `2.6.4` | Apache-2.0 | James F. Bellinger | HID device access |
+| **RAMSPDToolkit-NDD** | `1.4.2` | MPL-2.0 | RAMSPDToolkit-NDD | Memory module information |
+| **Mono.Posix.NETStandard** | `1.0.0` | [Package terms](https://go.microsoft.com/fwlink/?linkid=869050) | Microsoft | POSIX compatibility library |
+| **Vortice.Direct3D11**, **Vortice.DXGI**, **Vortice.D3DCompiler**, **Vortice.DirectX** | `3.8.3` | MIT | Amer Koleci (Vortice.Windows) | Managed DirectX bindings in `CoreVeyX.Worker` |
+| **Vortice.Mathematics** | `2.1.0` | MIT | Amer Koleci | Graphics math types |
+| **SharpGen.Runtime**, **SharpGen.Runtime.COM** | `2.4.2-beta` | MIT | SharpGenTools | Native and COM interop for graphics bindings |
+| **Microsoft.Data.Sqlite**, **Microsoft.Data.Sqlite.Core** | `10.0.16` | MIT | Microsoft | Local telemetry, energy and diagnostic history |
+| **SQLitePCLRaw.bundle_e_sqlite3**, **SQLitePCLRaw.core**, **SQLitePCLRaw.lib.e_sqlite3**, **SQLitePCLRaw.provider.e_sqlite3** | `2.1.14` | Apache-2.0 | Eric Sink | SQLite bindings and packaging for the public domain SQLite engine |
 | **CommunityToolkit.Mvvm** | `8.4.2` | MIT | .NET Foundation | Source-generated MVVM commands & observables |
 | **SharpCompress** | `0.50.12` | MIT | Adam Hathcock & Contributors | Pure-C# LZMA1 decompression (`SdiBinaryIndexReader`) and selective `.7z` driverpack extraction (`SdiDriverIndexProvider`) |
 | **MonoTorrent** (`Mono.Nat`, `ReusableTasks`) | `3.0.2` (`3.0.0`, `4.0.0`) | MIT | Alan McGovern & MonoTorrent Contributors | Isolated, lazy-loaded BitTorrent client (`MonoTorrentSdiDownloadService`) for selective opt-in SDI index and driverpack acquisition |

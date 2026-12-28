@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Semantic release version (e.g. 1.5.1-beta)"
+        description: "Semantic release version (e.g. 1.5.2-beta)"
         required: true
-        default: "1.5.1-beta"
+        default: "1.5.2-beta"
       channel:
         description: "Release channel (Stable or Beta)"
         required: true

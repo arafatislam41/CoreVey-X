@@ -28,6 +28,22 @@ function Assert-InventoryPairs([string[]]$Expected, [string[]]$Actual) {
     }
 }
 
+function Assert-PackageNoticeCoverage([string]$Directory, [string[]]$PackageIds) {
+    # Compare full IDs, so a row for Foo.Core cannot cover a missing Foo package.
+    $notices = Get-Content -LiteralPath (Join-Path $Directory 'THIRD_PARTY_NOTICES.md') -Raw
+    $section = [regex]::Match($notices, '(?ms)^## 1\. .*?(?=^## |\z)').Value
+    $components = [regex]::Matches($section, '(?m)^\|([^|\r\n]+)\|') |
+        ForEach-Object { $_.Groups[1].Value }
+    $licenses = Get-Content -LiteralPath (Join-Path $Directory 'THIRD_PARTY_LICENSES.txt') -Raw
+    $idPattern = '[\w-]+(?:\.[\w-]+)*'
+    $summaryIds = [regex]::Matches(($components -join ' '), $idPattern).Value
+    $licenseIds = [regex]::Matches($licenses, $idPattern).Value
+    foreach ($id in $PackageIds) {
+        if ($id -notin $summaryIds) { throw "Missing package in THIRD_PARTY_NOTICES.md table: $id" }
+        if ($id -notin $licenseIds) { throw "Missing package in THIRD_PARTY_LICENSES.txt: $id" }
+    }
+}
+
 function Write-DistributionNotices($Stage, $Root, $Libraries, $Version, $ReviewDirectory, [switch]$LocalPreview,
                                    $Cache = $env:NUGET_PACKAGES) {
     if (!$Cache) { $Cache = Join-Path $HOME '.nuget\packages' }
@@ -35,6 +51,8 @@ function Write-DistributionNotices($Stage, $Root, $Libraries, $Version, $ReviewD
     foreach ($file in 'THIRD_PARTY_LICENSES.txt','THIRD_PARTY_NOTICES.md') {
         Copy-Item -LiteralPath (Join-Path $Root $file) -Destination $Stage -Force
     }
+    $packageIds = @($Libraries.Values | Where-Object { $_.kind -eq 'package' } | ForEach-Object { $_.name })
+    Assert-PackageNoticeCoverage $Stage $packageIds
     $records = foreach ($pair in ($Libraries.Keys | Sort-Object)) {
         $component = $Libraries[$pair]
         if ($component.kind -eq 'project') { continue }

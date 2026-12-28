@@ -208,14 +208,15 @@ public static partial class DriverCompatibilityEvaluator
         if (!device.HasDriverInstalled || string.IsNullOrWhiteSpace(device.DriverVersion) || localHistory.Count == 0)
             return null;
 
+        string? installedProvider = device.DriverProvider?.Trim();
         string? highestPrevious = null;
         foreach (var hist in localHistory)
         {
             if (string.IsNullOrWhiteSpace(hist.Version)) continue;
-            // Must be comparable provider (or non-empty matching provider)
-            if (!string.IsNullOrWhiteSpace(device.DriverProvider)
+            // Use the OEM guard's comparison when both records name a provider.
+            if (!string.IsNullOrEmpty(installedProvider)
                 && !string.IsNullOrWhiteSpace(hist.Provider)
-                && !hist.Provider.Equals(device.DriverProvider, StringComparison.OrdinalIgnoreCase))
+                && !hist.Provider.Trim().Equals(installedProvider, StringComparison.OrdinalIgnoreCase))
                 continue;
 
             if (CompareNumericVersions(hist.Version, device.DriverVersion) > 0)

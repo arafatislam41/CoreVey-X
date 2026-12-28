@@ -267,7 +267,7 @@ public sealed class UniversalCompatibilityAndBrandingTests
         Assert.Equal("United International University (UIU)", AppIdentity.DeveloperUniversity);
         Assert.Equal("Computer Science and Engineering (CSE)", AppIdentity.DeveloperAcademicDepartment);
         Assert.Equal("Student", AppIdentity.DeveloperAcademicStatus);
-        Assert.Equal("1.5.1-beta", AppIdentity.Version);
+        Assert.Equal("1.5.2-beta", AppIdentity.Version);
         Assert.Equal("Hardware Intelligence & Diagnostics", AppIdentity.ProductCategory);
         Assert.Equal("© 2026 Md. Arafat Islam", AppIdentity.Copyright);
 
