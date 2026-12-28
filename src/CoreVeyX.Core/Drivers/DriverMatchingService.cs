@@ -4,7 +4,7 @@ namespace CoreVeyX.Core.Drivers;
 
 /// <summary>
 /// Matches enumerated Windows devices against a loaded SDI-compatible driver index,
-/// evaluates Windows driver ranking, OEM specificity, high-risk protections, confirmed downgrade history,
+/// evaluates local match priority, OEM specificity, high-risk protections, confirmed downgrade history,
 /// and computes the compact Dashboard DriverHealthSummary.
 /// </summary>
 public sealed class DriverMatchingService
@@ -56,9 +56,9 @@ public sealed class DriverMatchingService
             // Local index hints are advisory. Actual activation still requires Windows evidence.
             DriverIndexEntry? bestCandidate = null;
             DriverMatchTier bestTier = DriverMatchTier.None;
-            int bestRank = int.MaxValue;
+            int bestLocalScore = int.MaxValue;
             bool bestOemBlocked = false;
-            var equalRankProviders = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var equalScoreProviders = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             string bestMatchReason = isIndexAvailable ? "No matching package found in loaded SDI index." : "Online/local SDI index unavailable — update status unknown.";
 
             if (entriesById is not null)
@@ -73,19 +73,19 @@ public sealed class DriverMatchingService
 
                 foreach (var entry in candidateSet)
                 {
-                    var (tier, rank, reason) = DriverCompatibilityEvaluator.EvaluateMatch(
+                    var (tier, localScore, reason) = DriverCompatibilityEvaluator.EvaluateMatch(
                         device, entry, osMajorVersion, osBuildNumber, osArchitecture);
                     if (tier == DriverMatchTier.None) continue;
 
                     // A newer package from an unrelated OEM must not hide an equally specific
                     // package from the installed provider. Index claims never establish trust.
-                    if (rank < bestRank) equalRankProviders.Clear();
-                    if (rank <= bestRank && tier >= DriverMatchTier.HardwareIdSubsystem)
-                        equalRankProviders.Add(DriverCompatibilityEvaluator.HasNamedProvider(entry.Provider)
+                    if (localScore < bestLocalScore) equalScoreProviders.Clear();
+                    if (localScore <= bestLocalScore && tier >= DriverMatchTier.HardwareIdSubsystem)
+                        equalScoreProviders.Add(DriverCompatibilityEvaluator.HasNamedProvider(entry.Provider)
                             ? entry.Provider.Trim() : string.Empty);
                     bool oemBlocked = DriverCompatibilityEvaluator.IsBlockedByOemSpecificityGuard(device, entry, tier);
-                    bool better = bestCandidate is null || rank < bestRank;
-                    if (bestCandidate is not null && rank == bestRank)
+                    bool better = bestCandidate is null || localScore < bestLocalScore;
+                    if (bestCandidate is not null && localScore == bestLocalScore)
                     {
                         int version = DriverCompatibilityEvaluator.CompareNumericVersions(entry.Version, bestCandidate.Version);
                         better = oemBlocked != bestOemBlocked
@@ -98,7 +98,7 @@ public sealed class DriverMatchingService
                     {
                         bestCandidate = entry;
                         bestTier = tier;
-                        bestRank = rank;
+                        bestLocalScore = localScore;
                         bestOemBlocked = oemBlocked;
                         bestMatchReason = reason;
                     }
@@ -123,11 +123,11 @@ public sealed class DriverMatchingService
             bool isIgnored = bestCandidate is not null && ignoredKeys is not null
                 && ignoredKeys.Contains($"{device.DeviceInstanceId}::{bestCandidate.Version}");
 
-            bool ambiguousOem = equalRankProviders.Count > 1 &&
+            bool ambiguousOem = equalScoreProviders.Count > 1 &&
                 (!device.HasDriverInstalled || device.IsInboxMicrosoftDriver ||
                  !DriverCompatibilityEvaluator.HasNamedProvider(device.DriverProvider) ||
                  string.Equals(device.DriverProvider?.Trim(), "Microsoft", StringComparison.OrdinalIgnoreCase) ||
-                 !equalRankProviders.Contains(device.DriverProvider!.Trim()));
+                 !equalScoreProviders.Contains(device.DriverProvider!.Trim()));
             if (ambiguousOem)
             {
                 isHighRisk = true;
@@ -255,7 +255,7 @@ public sealed class DriverMatchingService
             }
 
             string compatDetails = bestCandidate is not null
-                ? $"Arch: {bestCandidate.Architecture} · Min Win: {bestCandidate.MinWindowsMajor} ({bestCandidate.MinWindowsBuild}) · Local match score 0x{bestRank:X4} · Package Verification: Pending download · Pack: {bestCandidate.DriverPackName}"
+                ? $"Arch: {bestCandidate.Architecture} · Min Win: {bestCandidate.MinWindowsMajor} ({bestCandidate.MinWindowsBuild}) · Local match score 0x{bestLocalScore:X4} · Package Verification: Pending download · Pack: {bestCandidate.DriverPackName}"
                 : bestMatchReason;
 
             results.Add(new DriverEvaluationResult
@@ -264,7 +264,7 @@ public sealed class DriverMatchingService
                 AvailablePackage = bestCandidate,
                 Status = status,
                 MatchTier = bestTier,
-                WindowsRankScore = bestRank,
+                LocalMatchScore = bestCandidate is null ? null : bestLocalScore,
                 IsHighRisk = isHighRisk,
                 HighRiskReason = highRiskReason,
                 IsIgnoredVersion = isIgnored,

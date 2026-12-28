@@ -4,8 +4,8 @@ using CoreVeyX.Core.Models;
 namespace CoreVeyX.Core.Drivers;
 
 /// <summary>
-/// Evaluates Windows driver compatibility, numeric version ordering, OEM specificity,
-/// Windows driver ranking, high-risk driver protection, and confirmed downgrade detection.
+/// Evaluates local driver compatibility, numeric version ordering, OEM specificity,
+/// high-risk driver protection, and confirmed downgrade detection.
 /// </summary>
 public static partial class DriverCompatibilityEvaluator
 {
@@ -112,10 +112,11 @@ public static partial class DriverCompatibilityEvaluator
     }
 
     /// <summary>
-    /// Computes Windows-style driver match tier and rank score (lower rank = better match).
+    /// Computes the advisory local index match. Lower scores sort first within this policy.
+    /// The offsets are local heuristics and cannot establish a Windows PnP rank.
     /// Returns (MatchTier.None, int.MaxValue) if incompatible on architecture, OS build, or hardware IDs.
     /// </summary>
-    public static (DriverMatchTier Tier, int Rank, string Reason) EvaluateMatch(
+    public static (DriverMatchTier Tier, int LocalScore, string Reason) EvaluateMatch(
         InstalledDriverDevice device,
         DriverIndexEntry candidate,
         int osMajorVersion = 10,
@@ -133,7 +134,7 @@ public static partial class DriverCompatibilityEvaluator
             return (DriverMatchTier.None, int.MaxValue, $"Not validated above Windows build {candidate.MaxWindowsBuild.Value}.");
 
         // Index entries describe compatibility. Only the staged Windows trust check proves a signature.
-        // 4. Hardware ID & Compatible ID matching (Windows PnP ranking rules)
+        // 3. Prefer a hardware ID over a compatible ID in the local index.
         var candHwSet = new HashSet<string>(candidate.HardwareIds.Select(NormalizeId), StringComparer.OrdinalIgnoreCase);
         var candCompSet = new HashSet<string>(candidate.CompatibleIds.Select(NormalizeId), StringComparer.OrdinalIgnoreCase);
 
@@ -146,24 +147,23 @@ public static partial class DriverCompatibilityEvaluator
                 bool hasRev = norm.Contains("REV_", StringComparison.OrdinalIgnoreCase);
                 var tier = (hasSubsys && hasRev) ? DriverMatchTier.ExactHardwareId
                     : (hasSubsys ? DriverMatchTier.HardwareIdSubsystem : DriverMatchTier.HardwareIdBase);
-                int rank = tier switch
+                int score = tier switch
                 {
                     DriverMatchTier.ExactHardwareId => 0x0000 + i,
                     DriverMatchTier.HardwareIdSubsystem => 0x0010 + i,
                     _ => 0x0020 + i
                 };
-                return (tier, rank, $"Matched Hardware ID '{device.HardwareIds[i]}' ({tier}).");
+                return (tier, score, $"Matched Hardware ID '{device.HardwareIds[i]}' ({tier}).");
             }
         }
 
-        // Fallback: Compatible ID match (higher rank number = lower priority)
+        // Fall back to a compatible ID.
         for (int i = 0; i < device.CompatibleIds.Count; i++)
         {
             string norm = NormalizeId(device.CompatibleIds[i]);
             if (candHwSet.Contains(norm) || candCompSet.Contains(norm))
             {
-                int rank = 0x2000 + i;
-                return (DriverMatchTier.CompatibleId, rank, $"Matched Compatible ID '{device.CompatibleIds[i]}' (generic match).");
+                return (DriverMatchTier.CompatibleId, 0x2000 + i, $"Matched Compatible ID '{device.CompatibleIds[i]}' (generic match).");
             }
         }
 
@@ -187,7 +187,7 @@ public static partial class DriverCompatibilityEvaluator
         if (!device.HasDriverInstalled || device.IsInboxMicrosoftDriver || !HasNamedProvider(device.DriverProvider))
             return false;
 
-        // Use the same provider identity as the equal-rank comparison in DriverMatchingService.
+        // Use the same provider identity as the equal-score comparison in DriverMatchingService.
         string installed = device.DriverProvider!.Trim();
         if (installed.Equals("Microsoft", StringComparison.OrdinalIgnoreCase) ||
             !device.HardwareIds.Any(h => h.Contains("SUBSYS_", StringComparison.OrdinalIgnoreCase)))

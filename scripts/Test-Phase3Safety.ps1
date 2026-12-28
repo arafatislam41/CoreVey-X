@@ -51,6 +51,22 @@ try {
     }
     $cases | Sort-Object testName | Select-Object testName,outcome,executionId | Export-Csv (Join-Path $results 'Phase3Review.csv') -Encoding utf8
     "Verified $($cases.Count) Phase 3 review cases in $results"
+
+    # Pure C# only. The fixtures supply synthetic driver nodes, never a Windows device handle.
+    dotnet vstest $tests '--TestCaseFilter:FullyQualifiedName~CoreVeyX.Tests.PhaseThreeRankTests.' "--ResultsDirectory:$results" '--Logger:trx;LogFileName=Phase3Rank.trx'
+    if ($LASTEXITCODE) { throw 'Phase 3 rank checks failed' }
+    $trx = [xml](Get-Content (Join-Path $results 'Phase3Rank.trx') -Raw -Encoding utf8)
+    $cases = @($trx.TestRun.Results.UnitTestResult)
+    if ($cases.Where({ $_.outcome -ne 'Passed' }).Count -or
+        ($cases.testName | Sort-Object -Unique).Count -ne $cases.Count) { throw 'Duplicate or non-passing rank cases' }
+    $required = @{ N01=4; N02=2; N03=6; N04=5; N05=1; N06=2 }
+    foreach ($id in $required.Keys) {
+        if ($cases.Where({ $_.testName -like "CoreVeyX.Tests.PhaseThreeRankTests.$($id)_*" }).Count -lt $required[$id]) {
+            throw "Incomplete Phase 3 rank cases for $id"
+        }
+    }
+    $cases | Sort-Object testName | Select-Object testName,outcome,executionId | Export-Csv (Join-Path $results 'Phase3Rank.csv') -Encoding utf8
+    "Verified $($cases.Count) Phase 3 rank cases in $results"
 } finally {
     foreach ($key in $previous.Keys) { [Environment]::SetEnvironmentVariable($key,$previous[$key]) }
 }

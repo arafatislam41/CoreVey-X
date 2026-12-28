@@ -151,7 +151,8 @@ public sealed record DriverEvaluationResult
     public DriverIndexEntry? AvailablePackage { get; init; }
     public DriverStatus Status { get; init; } = DriverStatus.Unknown;
     public DriverMatchTier MatchTier { get; init; } = DriverMatchTier.None;
-    public int WindowsRankScore { get; init; } = int.MaxValue;
+    /// <summary>Advisory index score. A missing candidate has no score. Zero is a valid local match.</summary>
+    public int? LocalMatchScore { get; init; }
     public bool IsHighRisk { get; init; }
     public string? HighRiskReason { get; init; }
     public bool IsIgnoredVersion { get; init; }
